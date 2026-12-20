@@ -3155,6 +3155,8 @@ const LabelSystem = {
     // Make sure the filter dropdowns reflect current oil types & presets
     StickerSystem._populateStickerFilterUi && StickerSystem._populateStickerFilterUi();
 
+    for(const stop of this.printListeners||[])stop()
+    this.printListeners=[]
     const allActive = (StickerSystem.stickers || []).filter(s => !s.archived);
     const filters = this._readClStickerFilters('active');
     const filtered = allActive.filter(s => StickerSystem._matchesFilters(s, filters));
@@ -3196,6 +3198,14 @@ const LabelSystem = {
     const pageItems = filtered.slice(start, start + pageSize);
 
     target.innerHTML = pageItems.map(s => this._stickerCardHtml(s, false)).join('');
+    for(const badge of target.querySelectorAll('[data-print-job]')){
+      const ref=StickerSystem.getDb().collection('printJobs').doc(badge.dataset.printJob)
+      this.printListeners.push(ref.onSnapshot(doc=>{
+        const status=doc.data()?.status
+        badge.textContent=({pending:'Pending',printing:'Printing',paused:'Paused',completed:'Printed',failed:'Failed'})[status]||'Check queue'
+        badge.className='badge '+(status==='completed'?'bg-success':status==='failed'?'bg-danger':'bg-secondary')
+      },()=>{badge.textContent='Check queue'}))
+    }
 
     if (paginationEl) {
       if (filtered.length <= pageSize && pageSize <= 10) {
@@ -3376,6 +3386,9 @@ const LabelSystem = {
           '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-size:0.75rem;font-weight:700;color:#fff;background:' + oilColor + ';">' +
             '<i class="fas fa-oil-can me-1"></i>' + this.escHtml(oilLabel) +
           '</span>' +
+          (s.source==='repair_order'?'<span class="badge bg-dark">'+(s.generatedBy==='scan'?'AUTO · ':'')+'RO #'+this.escHtml(String(s.roNumber||''))+'</span>':'') +
+          (!isArchived && s.printJobId ? '<span class="badge bg-secondary" data-print-job="'+this.escHtml(s.printJobId)+'">Checking queue</span>' :
+            s.printFailure ? '<span class="badge bg-danger">Auto print failed</span>' : '') +
           (vehicleLine ? '<strong class="small">' + this.escHtml(vehicleLine) + '</strong>' : '') +
         '</div>' +
         '<div class="d-flex flex-wrap align-items-center gap-2">' +
@@ -3802,6 +3815,7 @@ const LabelSystem = {
 
   async printStickerToClient(stickerId, stickerDataOverride) {
     const sticker = stickerDataOverride || (StickerSystem.stickers || []).find(s => s.id === stickerId);
+    if (sticker?.printJobId && !confirm('This sticker already has an automatic print job. Check the queue before sending another copy. Print again?')) return;
     if (!sticker) { alert('Sticker not found.'); return; }
 
     try {
@@ -5118,7 +5132,7 @@ const StickerSystem = {
     }
     if (filters.search) {
       const oilName = s.oilTypeName || (OIL_TYPES[s.oilTypeKey] ? OIL_TYPES[s.oilTypeKey].name : '');
-      const hay = [s.vin || '', oilName || '', s.vehicleDetails || '', s.oilTypeKey || ''].join(' ').toLowerCase();
+      const hay = [s.roNumber || '', s.vin || '', oilName || '', s.vehicleDetails || '', s.oilTypeKey || ''].join(' ').toLowerCase();
       if (!hay.includes(filters.search)) return false;
     }
     if (filters.status) {

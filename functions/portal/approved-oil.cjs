@@ -37,12 +37,17 @@ module.exports = async function approvedOil(db, job, intervals = defaults) {
   if(!r?.ModelYear||!r.Make||!r.Model||String(r.ErrorCode).split(',')[0].trim()!=='0')return {status:'needs_review'}
   const decodedVin={year:r.ModelYear,make:r.Make,model:r.Model,engineL:r.DisplacementL||'',engineCylinders:r.EngineCylinders||''}
   const details=[r.ModelYear,r.Make,r.Model].join(' ')
-  return db.runTransaction(async tx => {
+  const result=await db.runTransaction(async tx => {
     if(job.control){const state=(await tx.get(job.control.ref)).data(); if(!state?.enabled||state.revision!==job.control.revision)return {status:"paused"}}
     const existing = await tx.get(ref);
     if(existing.exists)return compare(existing.data())
     const now = new Date();
-    tx.create(ref, {
+    const config=(await tx.get(db.collection('portal_control').doc(shopId))).data()
+    // Retain a server-only receipt even if staff later delete a sticker and the queue is purged.
+    const receipt=db.collection('portal_print_receipts').doc(id)
+    const previouslyQueued=config?.autoPrinter && (await tx.get(receipt)).exists
+    const sticker={
+      generatedBy:job.control?'scan':'staff',
       source:'repair_order',roNumber:job.roNumber??null,shopId,roId,jobId,vin,mileage,serviceDate,oilTypeKey,oilTypeName,
       nextServiceDate:next.toLocaleDateString('en-US',{timeZone:'UTC'}),
       nextServiceMileage:(mileage+miles).toLocaleString('en-US'),
@@ -50,7 +55,19 @@ module.exports = async function approvedOil(db, job, intervals = defaults) {
       companyName:'Quality Lube Express',address:'3617 HWY 19 Zachary LA 70791',
       qrCode:vin,qrEnabled:true,templateId:'oil_'+oilTypeKey,
       createdAt:now,createdDate:now.toISOString(),printed:false,archived:false
-    });
-    return {status:'created',id};
+    };
+    const queued=!previouslyQueued && await require('./print.cjs').enqueue(db,tx,sticker,id,config?.autoPrinter)
+    if(queued)tx.create(receipt,{jobId:queued,createdAt:now})
+    tx.create(ref,sticker)
+    return {status:sticker.printFailure?'print_failed':queued?'queued':'created',id,queued};
   });
+  // Wake the print client only after commit. The pending job survives a missed signal.
+  if(result.queued){
+    try{
+      const notify=job.notify || (signal=>require('firebase-admin').database().ref('printers/pendingSignal').set(signal))
+      await notify({jobId:result.queued,t:Date.now()})
+    }
+    catch{console.warn('Printer wake signal unavailable. Job remains queued.')}
+  }
+  return result
 };

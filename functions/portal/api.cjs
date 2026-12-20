@@ -47,7 +47,21 @@ exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN
   const ref=config(api.shop)
   if(req.path==='/staff/oil'){
    const state=(await ref.get()).data()||{}
-   return res.json({rows:await orders(api,true),enabled:state.enabled===true,last:state.last||null,summary:state.summary||''})
+   return res.json({rows:await orders(api,true),printer:state.autoPrinter?.systemName||null,enabled:state.enabled===true,last:state.last||null,summary:state.summary||''})
+  }
+  if(req.path==='/staff/print'&&typeof req.body.enabled==='boolean'){
+   const user=await admin.auth().verifyIdToken(req.headers.authorization.slice(7),true)
+   if((await db.collection('admin_users').doc(user.uid).get()).data()?.role!=='admin')return res.sendStatus(403)
+   let autoPrinter=null
+   if(req.body.enabled){
+    const {id,systemName}=req.body
+    if(typeof id!=='string'||!/^[a-zA-Z0-9_-]{1,512}$/.test(id))return res.sendStatus(400)
+    const p=(await db.collection('printers').doc(id).get()).data()
+    if(!require('./print.cjs').validPrinter(p)||systemName!==p.systemName)return res.sendStatus(409)
+    autoPrinter={id,systemName,clientId:p.clientId}
+   }
+   await ref.set({autoPrinter},{merge:true})
+   return res.json({printer:autoPrinter?.systemName||null})
   }
   if(req.path==='/staff/toggle'&&typeof req.body.enabled==='boolean'){
    await ref.set({enabled:req.body.enabled,revision:admin.firestore.FieldValue.increment(1)},{merge:true})
