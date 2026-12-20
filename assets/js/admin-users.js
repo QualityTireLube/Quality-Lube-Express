@@ -12,6 +12,8 @@ const UserManagement = (() => {
     { id: 'analytics-tab', label: 'Analytics', icon: 'fa-chart-line' },
     { id: 'pricing-tab', label: 'Pricing Management', icon: 'fa-dollar-sign' },
     { id: 'settings-tab', label: 'Settings', icon: 'fa-cog' },
+    { id: 'ro-status-tab', label: 'RO Status', icon: 'fa-car' },
+    { id: 'auto-sticker-tab', label: 'Auto Sticker', icon: 'fa-tags' },
     { id: 'labels-tab', label: 'Labels & Stickers', icon: 'fa-tags' },
     { id: 'users-tab', label: 'User Management', icon: 'fa-user-shield' },
     { id: 'state-inspections-tab', label: 'State Inspections', icon: 'fa-car' },
@@ -30,6 +32,7 @@ const UserManagement = (() => {
 
   /** Load all admin_users from Firestore */
   async function loadUsers() {
+    if (currentUser?.role !== 'admin') return;
     try {
       const snap = await db.collection('admin_users').orderBy('createdAt', 'desc').get();
       allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -453,18 +456,7 @@ const UserManagement = (() => {
      BOOTSTRAP / AUTO-PROVISION — Handles legacy & first users
      ============================================================ */
   
-  /**
-   * Check or create admin_users doc for the authenticated user.
-   * Returns the user doc, or null if they're pending/denied.
-   *
-   * Logic:
-   * 1. If admin_users doc exists and is approved → return it
-   * 2. If admin_users doc exists but is pending → return null (blocked)
-   * 3. If admin_users doc exists but is denied → return null (blocked)
-   * 4. If NO admin_users doc exists (legacy user):
-   *    - If there are 0 approved admins → auto-approve as admin (bootstrap)
-   *    - Otherwise → auto-approve as admin (legacy user, pre-existing Firebase Auth)
-   */
+  // Missing staff profiles require approval.
   async function checkOrProvision(firebaseUser) {
     const uid = firebaseUser.uid;
     const docRef = db.collection('admin_users').doc(uid);
@@ -488,27 +480,9 @@ const UserManagement = (() => {
       return null;
     }
 
-    // No doc — this is a legacy/pre-existing Firebase Auth user
-    // Auto-provision as admin with full access
-    const allTabs = ALL_TABS.map(t => t.id);
-    const newDoc = {
-      uid: uid,
-      email: firebaseUser.email || '',
-      displayName: firebaseUser.displayName || firebaseUser.email || 'Admin',
-      status: 'approved',
-      role: 'admin',
-      allowedTabs: allTabs,
-      createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-      approvedBy: 'system',
-      approvedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      deniedBy: null,
-      deniedAt: null,
-      deniedReason: null
-    };
-
-    await docRef.set(newDoc);
-    console.log('[UserManagement] Auto-provisioned legacy user as admin:', uid);
-    return { uid, ...newDoc };
+    await docRef.set({uid, email:firebaseUser.email||'', displayName:firebaseUser.displayName||'',
+      role:'employee',status:'pending',allowedTabs:[],createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    return null;
   }
 
   /**
@@ -520,8 +494,7 @@ const UserManagement = (() => {
     const doc = await docRef.get();
 
     if (!doc.exists) {
-      // Legacy user — they'll be auto-provisioned on dashboard load
-      return { status: 'approved' };
+      return { status: 'pending' };
     }
 
     const data = doc.data();

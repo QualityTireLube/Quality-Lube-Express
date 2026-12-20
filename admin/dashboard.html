@@ -2689,6 +2689,12 @@
             <i class="fas fa-cog me-2"></i>Settings
           </a>
         </li>
+        <li class="nav-item" style="display:none">
+          <a class="nav-link" data-bs-toggle="tab" href="#ro-status-tab"><i class="fas fa-car me-2"></i>RO Status</a>
+        </li>
+        <li class="nav-item" style="display:none">
+          <a class="nav-link" data-bs-toggle="tab" href="#auto-sticker-tab"><i class="fas fa-tags me-2"></i>Auto Sticker</a>
+        </li>
         <li class="nav-item">
           <a class="nav-link" data-bs-toggle="tab" href="#labels-tab">
             <i class="fas fa-tags me-2"></i>Labels
@@ -3847,6 +3853,22 @@
         </div>
 
         <!-- Labels Tab -->
+        <section class="tab-pane fade p-3" id="ro-status-tab">
+          <div class="d-flex align-items-center flex-wrap gap-2"><h3 class="me-auto">RO Status</h3><a class="btn btn-outline-primary" href="../ro-status.html" target="_blank" rel="noopener">Open customer portal</a>
+            <button data-refresh="ro-status" class="btn btn-primary">Refresh</button></div>
+          <p class="text-muted mt-2">Active repair orders. Share the customer portal URL directly.</p>
+          <p role="status" id="ro-status-info"></p>
+          <input class="form-control mb-3" type="search" id="ro-status-filter" aria-label="Filter RO Status" placeholder="Search by RO or job status">
+          <div class="table-responsive"><table class="table table-hover align-middle" id="ro-status-table"></table></div>
+        </section>
+        <section class="tab-pane fade p-3" id="auto-sticker-tab">
+          <div class="d-flex align-items-center flex-wrap gap-2"><h3 class="me-auto">Auto Sticker</h3><button class="btn btn-outline-primary" role="switch" id="portalToggle" aria-checked="false" disabled>Auto Sticker</button><a class="btn btn-outline-primary" href="labels.html">Labels &amp; Stickers</a>
+            <button data-refresh="auto-sticker" class="btn btn-primary">Refresh</button></div>
+          <p class="text-muted mt-2">Approved oil changes create saved stickers. Printing stays manual. Auto mode checks all active orders every minute.</p>
+          <p role="status" id="auto-sticker-info"></p>
+          <input class="form-control mb-3" type="search" id="auto-sticker-filter" aria-label="Filter Auto Sticker" placeholder="Search by RO or job status">
+          <div class="table-responsive"><table class="table table-hover align-middle" id="auto-sticker-table"></table></div>
+        </section>
         <div class="tab-pane fade" id="labels-tab">
 
           <!-- Print Client Status Bar -->
@@ -5819,7 +5841,8 @@
     </script>
 
     <!-- User Management System (needs auth/db globals) -->
-    <script src="../assets/js/admin-users.js"></script>
+    <script src="../assets/js/admin-users.js?v=ro1"></script>
+    <script src="../assets/js/ro-portal.js"></script>
 
     <script>
       let allSubmissions = [];
@@ -5849,6 +5872,7 @@
 
           // Enforce tab-level access
           UserManagement.enforceTabAccess(userDoc);
+          window.startROPortal(userDoc);
 
           // Initialize user management (loads user list for the Users tab)
           await UserManagement.init(userDoc);

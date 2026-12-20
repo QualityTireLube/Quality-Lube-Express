@@ -1,0 +1,196 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Track My Vehicle | Quality Tire</title>
+<style>
+[hidden]{display:none!important}
+:root{--ink:#102440;--blue:#164ed1;--gold:#ffcb49}
+*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+header{background:#102440;color:white;border-bottom:4px solid var(--gold)}
+nav,.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+nav{max-width:930px;margin:auto;padding:22px 20px;font-size:13px;font-weight:600}
+.brand{font:italic 1000 25px/.95 Arial;letter-spacing:-1px}.brand:before{content:"///";color:var(--gold);margin-right:6px;letter-spacing:-2px}
+.brand small{display:block;text-align:right;font:700 9px Arial;letter-spacing:2px;margin-top:5px}
+main{width:min(880px,94%);margin:5vh auto}article{background:white;padding:clamp(18px,4vw,36px);border:1px solid #dce4ee;border-radius:24px;box-shadow:0 16px 45px #18345a10}
+article:has(form:not([hidden])){max-width:480px;margin:auto}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-1px;line-height:1.18}
+#number{color:#52657f;font-size:12px;font-weight:750;letter-spacing:.8px}
+.hero{background:linear-gradient(115deg,#0d349c,#1c5ce1);color:white;border-radius:18px;margin:22px 0 30px;display:flex;align-items:center;overflow:hidden;position:relative}
+.ready .hero{background:linear-gradient(115deg,#075345,#087861)}
+.copy{padding:30px 0 30px 28px;width:60%;z-index:1}
+#tag{display:flex;align-items:center;gap:9px;font-size:11px;letter-spacing:1.6px;font-weight:800}
+#tag:before{content:"";background:var(--gold);border-radius:50%;width:9px;height:9px;box-shadow:0 0 0 4px #ffcf4c32}
+h2{font-size:clamp(26px,4vw,38px);letter-spacing:-1.2px;line-height:1.1;margin:14px 0 10px}
+#update{color:#f2f6ff;max-width:390px}.car{width:40%;align-self:flex-end}
+ol{list-style:none;display:flex;margin:0 -8px 26px;padding:0}
+li{flex:1;min-width:0;text-align:center;color:#546982;position:relative;font-size:14px;font-weight:600}
+li:not(:last-child):after{content:"";height:4px;background:#dfe7f1;position:absolute;top:24px;width:100%;left:50%}
+li b{margin:0 auto 10px;display:grid;place-items:center;background:#f1f5fa;border:2px solid #dfe7f1;border-radius:50%;height:52px;width:52px;position:relative;z-index:1}
+li svg{width:25px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.current{color:var(--blue);font-weight:800}.current b{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 0 0 5px #dce9ff}
+.done b,.ready .current b{background:#087861;color:white;border-color:#087861;box-shadow:none}.ready .current{color:#087861}
+.bottom{border-top:1px solid #e1e8f1;padding-top:16px;color:#52657f;font-size:13px}
+form p,footer{color:#52657f;margin:14px 0}footer{text-align:center;font-size:14px}
+label{font-weight:650;display:block}input,button,select{font:inherit;padding:13px;border-radius:10px;border:1px solid #a9b9cd}
+input,form button{display:block;width:100%;margin:6px 0 18px}button{font-weight:700;cursor:pointer;color:white;background:var(--blue);border:none}button:disabled{opacity:.5}.secondary{color:var(--blue);background:#eff5ff;padding:10px 15px}
+#notice:not(:empty){color:#932d10;margin:15px 0}select{max-width:100%}
+@media(max-width:620px){nav{padding:16px}nav>span{font-size:11px}.brand{font-size:20px}.brand small{font-size:8px}main{margin:20px auto}.hero{display:block;margin:16px 0 24px}.copy{width:100%;padding:22px 20px 0}.car{display:block;width:210px;margin:-5px 0 0 auto}li{font-size:clamp(10px,2.8vw,13px)}li b{height:36px;width:36px}li svg{width:19px}li:not(:last-child):after{top:16px}#time{max-width:63%}ol{margin-bottom:20px}.bottom{font-size:12px}}
+.car{width:46%;align-self:center}.copy{width:54%}
+@media(max-width:720px){.hero{display:block}.copy{width:100%;padding:22px 20px 0}.car{display:block;width:min(86%,310px);margin:4px auto 0}ol{flex-wrap:wrap;justify-content:center;row-gap:16px}li{flex:0 0 25%;font-size:12px}li:nth-child(4):after{display:none}li b{margin-bottom:6px}}
+@media(max-width:360px){li{font-size:11px}}
+#manual{padding:10px 15px;margin-left:auto}
+@media(max-width:650px){#time{max-width:100%;width:100%}#manual{margin-left:0}}
+#estimate{margin-top:16px;background:var(--gold);color:var(--ink);font-size:15px}
+</style>
+<header><nav><div class="brand">QUALITY TIRE<small>&amp; CAR CARE CENTER</small></div><span>Vehicle tracker</span></nav></header>
+<main><article>
+<form id="entry">
+<h1>Track my vehicle</h1><p>Use any phone number on file for this repair order.</p>
+<label>Repair order number<input name="ro" inputmode="numeric" pattern="[0-9]{1,12}" placeholder="e.g. 10582" required></label>
+<label>Phone number<input type="tel" name="phone" autocomplete="tel" maxlength="40" placeholder="(555) 555-0123" required></label>
+<button id="submitBtn">View progress</button>
+</form>
+<section id="result" hidden>
+<div class="top"><h1 id="vehicle"></h1><small id="number"></small></div>
+<div class="hero"><div class="copy" aria-live="polite"><div id="tag">CURRENT STATUS</div><h2 id="title"></h2><p id="update"></p><button id="estimate" type="button" hidden></button></div>
+<svg class="car" viewBox="0 0 480 260" aria-hidden="true">
+<defs>
+<linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".31" stop-color="#d1e1f3"/><stop offset=".47" stop-color="#fff"/><stop offset=".56" stop-color="#b0c6e1"/><stop offset=".76" stop-color="#eef6ff"/><stop offset=".94" stop-color="#7d94b0"/><stop offset="1" stop-color="#435471"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#6684a6"/><stop offset=".48" stop-color="#203952"/><stop offset="1" stop-color="#0b1931"/></linearGradient>
+<linearGradient id="nose" x2=".9" y2=".4"><stop stop-color="#95aaca"/><stop offset=".5" stop-color="#f0f6fe"/><stop offset="1" stop-color="#8fa5bf"/></linearGradient>
+<radialGradient id="tyre"><stop offset=".68" stop-color="#101a28"/><stop offset=".75" stop-color="#020a18"/><stop offset=".94" stop-color="#1d293c"/><stop offset="1" stop-color="#03091a"/></radialGradient>
+<g id="spoke"><path fill="#e1eaf6" d="M-3 0L-7 -21L-3 -22L1 -9L6 -21L8 -20L3 0Z"/><path fill="#637993" d="M-2 -3L-5 -20L1 -6Z"/></g>
+<g id="wheel"><circle r="33" fill="url(#tyre)"/><circle r="23" fill="#142338" stroke="#bbcde2" stroke-width="2"/><circle r="17" fill="#4e5d70"/><path d="M-18 -9L-13 -7V7L-18 9Z" fill="#f59b18"/>
+<use href="#spoke"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/><circle r="6" fill="#24354d" stroke="#b1c3d7" stroke-width="2"/></g>
+<pattern id="grille" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L3 3L6 0" stroke="#44546d" fill="none"/></pattern>
+</defs>
+<path d="M62 201V55L328 4L480 38V201Z" fill="#fff" opacity=".08"/>
+<path d="M80 201V67L333 26L480 53V203Z" fill="#071738" opacity=".32"/>
+<path d="M102 198V80L317 53V198M355 198V53L485 74" stroke="#feca48" stroke-width="6" fill="none"/>
+<path d="M116 94L303 72M116 107L303 86M116 120L303 100M368 72L480 89M368 86L480 102M368 100L480 116" stroke="#fff" opacity=".16" stroke-width="6"/>
+<path d="M0 208H480M60 255L149 208M375 208L470 254" stroke="#fff" opacity=".28" stroke-width="2"/>
+<ellipse cx="247" cy="212" rx="226" ry="15" fill="#071b40" opacity=".48"/>
+<path d="M42 173H441V199L383 209L71 199Z" fill="#06142b"/>
+<use href="#wheel" transform="translate(395 186) scale(.78 .94)"/>
+<path fill="url(#silver)" d="M19 175L24 137L29 129L75 122L140 87Q157 77 196 77L249 79Q276 79 340 128L409 140Q447 147 455 166L458 192L444 201L365 210L342 206Q344 161 313 158Q279 156 278 204L126 196Q125 151 94 150Q61 148 61 191L27 184Z"/>
+<path d="M82 126L145 91Q161 82 189 82L246 84Q274 85 333 129L260 133Z" fill="#0c1829"/>
+<path d="M99 123L148 94Q156 89 175 87L166 125ZM186 87Q208 87 247 129L179 126Z" fill="url(#glass)"/>
+<path d="M208 87L249 88Q267 89 325 127L264 130Z" fill="url(#glass)"/>
+<path fill="#a8d3f5" opacity=".25" d="M213 89L234 90L286 129L265 129ZM110 122L152 95L127 123Z"/>
+<path d="M23 137L270 143L376 154L439 151" fill="none" stroke="#fff" stroke-width="3"/>
+<path d="M105 128L111 147L133 188L262 194L268 149L255 133M173 130L170 149L172 190" fill="none" stroke="#728aa6"/>
+<path fill="#42536b" d="M128 190L273 192L270 201L130 195Z"/>
+<path fill="#6d829c" d="M120 143h18v4h-18zM187 146h19v4h-19z"/>
+<path fill="#102038" d="M252 137L233 136L226 130L255 125L263 137Z"/><path fill="url(#silver)" d="M224 130Q220 117 242 121Q250 122 253 129Z"/>
+<path d="M24 139L65 141L52 151L25 149Z" fill="#ac162c"/><path stroke="#ff6655" stroke-width="4" d="M25 141L58 143L50 147"/>
+<path d="M337 130L413 143Q447 150 455 166L458 192L443 200L365 208L344 204L349 176L331 151L295 139Z" fill="url(#nose)"/>
+<path fill="#102137" d="M319 149L382 158L436 155L450 151L446 162L395 171L345 164ZM353 199L364 173L437 167L446 193L431 199Z"/>
+<path d="M357 196L367 175L435 169L441 191L426 197Z" fill="url(#grille)"/>
+<path d="M328 152L348 161L377 163M437 159L448 155" stroke="#e8ffff" stroke-width="4" fill="none"/>
+<path d="M345 202L366 205L454 196" fill="none" stroke="#15243a" stroke-width="5"/>
+<path d="M351 174L358 175L350 191ZM448 169L454 182L450 187Z" fill="#233750"/>
+<use href="#wheel" transform="translate(94 183) scale(.87 .91)"/><use href="#wheel" transform="translate(311 193) scale(.95 1.04)"/>
+</svg>
+</div>
+<ol id="steps" aria-label="Service stages"></ol></section>
+<p role="alert" id="notice"></p><div class="bottom" id="bottom" hidden><div id="time" role="status"></div><button type="button" id="manual">↻ Refresh now</button><button class="secondary" id="reset" hidden>Sign out</button></div>
+</article><footer></footer></main>
+<script>
+const phases=['Check-in','Safety','Diagnosis','Estimate','Parts','Repairs','Pickup']
+const icons=['M4 16H2V10L5 5H19L22 10V16H20M8 16H16M2 10H22M5 13H7M17 13H19M4 16V19H8V16M16 16V19H20V16','M16 16L22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M6 10L9 13L14 8','M2 7L12 2L22 7V17L12 22L2 17ZM2 7L12 12L22 7M12 12V22M7 5L17 10','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M14 3L17 2L14 6L18 10L22 7Q23 16 14 14L6 22L2 18L10 10Q9 5 14 3Z','M15 9A6 6 0 1 1 3 9A6 6 0 1 1 15 9M13 13L22 22M17 17L20 14M20 20L22 18']
+icons.splice(3,1)
+icons.splice(1,0,'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9')
+icons.splice(3,0,'M5 2H15L19 6V22H5ZM9 9H15M9 13H15M9 17H12')
+function paint(data){
+ const phase=[0,2,3,3,1,3,4,4,5,5,5,6][data.stage]
+ el('result').classList.toggle('ready',phase===6)
+ el('bottom').hidden=false
+ show('title',data.title||'Service update')
+ el('steps').hidden=phase===undefined
+ el('steps').replaceChildren(...phases.map((name,i)=>{
+ const row=document.createElement('li'),dot=document.createElement('b')
+ const done=data.done.includes([0,4,1,-2,-2,-2,-2][i])&&i!==phase
+ if(i===phase){row.className='current';row.setAttribute('aria-current','step')}
+ else if(done){row.className='done';row.setAttribute('aria-label',name+' complete')}
+ dot.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+(done?'M4 12L10 18L20 6':icons[i])+'"/></svg>'
+ row.append(dot,name);return row
+ }))
+}
+
+const el=id=>document.getElementById(id),form=el('entry'),show=(id,value)=>el(id).textContent=value
+let session,timer
+async function api(path,body){
+ const response=await fetch('https://us-central1-qualityexpress-c19f2.cloudfunctions.net/roPortal/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)})
+ if(!response.ok)throw response.status
+ return response.json()
+}
+const estimateButton=el('estimate')
+estimateButton.onclick=async()=>{
+ const current=session
+ const tab=window.open('about:blank','_blank')
+ if(!tab){show('notice','Allow a new tab to open your estimate.');return}
+ tab.opener=null
+ estimateButton.disabled=true
+ try{
+  const result=await api('estimate',{session,action:estimateButton.dataset.action})
+  if(current!==session){tab.close();return}
+  tab.location.replace(result.url)
+ }catch(e){
+  tab.close()
+  if(current!==session)return
+  estimateButton.hidden=true
+  if(e===410||e===403)clear()
+  show('notice','Estimate unavailable. Refresh the tracker or contact your advisor.')
+ }finally{estimateButton.disabled=false}
+}
+function clear(){
+ estimateButton.hidden=true
+ clearInterval(timer);session=null;form.reset();form.hidden=false;el('bottom').hidden=true;show('title','')
+ el('result').hidden=true;el('reset').hidden=true
+ for(const id of ['notice','steps','vehicle','update','number','time'])show(id,'')
+}
+let pendingSession
+const manual=el('manual')
+manual.onclick=refresh
+async function refresh(){
+ if(!session||pendingSession===session)return
+ pendingSession=session
+ manual.disabled=true
+ manual.textContent='Refreshing…'
+ el('bottom').hidden=false
+ const current=session
+ try{
+ const data=await api('status',{session})
+ if(current!==session)return
+ form.hidden=true;el('result').hidden=false;show('notice','')
+ show('number','REPAIR ORDER #'+data.ro);show('vehicle',data.vehicle);show('update',data.message)
+ estimateButton.hidden=!data.estimateAction
+ estimateButton.dataset.action=data.estimateAction||''
+ estimateButton.textContent=data.estimateAction?data.estimateAction+' ↗':''
+ show('tag','CURRENT STATUS')
+ paint(data)
+ show('time','Checked '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit',second:'2-digit'})+' · Refreshes every 60 seconds')
+ }catch(e){if(current!==session)return
+ if(e===403||e===410){clear();show('notice',e===410?'This order is no longer available.':'Please verify your number again.')}
+ else {
+  estimateButton.hidden=true
+  show('tag','LAST KNOWN STATUS')
+  show('notice',el('result').hidden?'Unable to load your order. Try refreshing again.':'Refresh failed. The status above may be out of date. Try again or wait for automatic refresh.')
+ }
+ }finally{
+  if(pendingSession===current){
+   pendingSession=null
+   manual.disabled=false
+   manual.textContent='↻ Refresh now'
+  }
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&session)refresh()})
+form.onsubmit=async event=>{
+ event.preventDefault();el('submitBtn').disabled=true;show('notice','')
+ try{
+ session=(await api('login',{ro:form.elements.ro.value,phone:form.elements.phone.value})).session
+ form.reset();form.hidden=true;el('reset').hidden=false;timer=setInterval(refresh,60000);await refresh()
+ }catch(e){show('notice',e===403?'We couldn’t match that repair order and phone number. Check both and try again.':e===429?'Too many attempts. Try again in 10 minutes.':'Connection unavailable. Please try again.')}
+ finally{el('submitBtn').disabled=false}
+}
+el('reset').onclick=()=>{if(session)api('logout',{session}).catch(()=>{});clear()}
+</script></html>

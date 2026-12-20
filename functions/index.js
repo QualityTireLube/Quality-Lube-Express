@@ -979,3 +979,5 @@ app.use((err, _req, res, _next) => {
 
 // ─── Export as Firebase Cloud Function ─────────────────────────────
 exports.printApi = functions.https.onRequest(app);
+
+Object.assign(exports, require("./portal/api.cjs"));

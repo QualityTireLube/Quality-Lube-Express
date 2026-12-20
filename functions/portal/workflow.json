@@ -1,0 +1,215 @@
+{
+  "1": [
+    [
+      "Quick Lube",
+      0,
+      "Your order is in the quick lube estimate queue."
+    ],
+    [
+      "Phone/Walkin estimate",
+      0,
+      "Your estimate request is on file."
+    ],
+    [
+      "Customer concer",
+      0,
+      "We’ve recorded your concern for the estimate."
+    ],
+    [
+      "Testing Concer",
+      2,
+      "We’re testing the issue you reported."
+    ],
+    [
+      "Extended warranty cal",
+      0,
+      "Your estimate is awaiting a warranty follow-up."
+    ],
+    [
+      "Extended warranty Ap",
+      0,
+      "Please contact your advisor for the warranty decision."
+    ]
+  ],
+  "2": [
+    [
+      "Next To Work On 10",
+      9,
+      "Your vehicle is in the repair queue. We’ll update you when work begins.",
+      [],
+      "Awaiting repairs"
+    ],
+    [
+      "Drop Off",
+      1,
+      "We’ve received your vehicle and are recording your contact information and service concerns.",
+      [],
+      "Check-in"
+    ],
+    [
+      "Bay 1",
+      10,
+      "Your vehicle is in a service bay for the approved repairs.",
+      [],
+      "Repairs in progress"
+    ],
+    [
+      "Bay 2",
+      10,
+      "Your vehicle is in a service bay for the approved repairs.",
+      [],
+      "Repairs in progress"
+    ],
+    [
+      "Bay 3",
+      10,
+      "Your vehicle is in a service bay for the approved repairs.",
+      [],
+      "Repairs in progress"
+    ],
+    [
+      "Bay 4",
+      10,
+      "Your vehicle is in a service bay for the approved repairs.",
+      [],
+      "Repairs in progress"
+    ],
+    [
+      "Tires In",
+      8,
+      "Your tires have arrived."
+    ],
+    [
+      "Tires Ordered",
+      7,
+      "We’re waiting for your tires to arrive.",
+      [],
+      "Tires ordered"
+    ],
+    [
+      "Customer Concern 1",
+      2,
+      "We’ve recorded your concern. A technician will check the issue you reported.",
+      [
+        1
+      ],
+      "Concern recorded"
+    ],
+    [
+      "Testing Concern 2",
+      2,
+      "Your technician is testing the issue you reported to find its cause.",
+      [
+        1
+      ],
+      "Checking your concern"
+    ],
+    [
+      "Found Concern Step 3",
+      3,
+      "We’re preparing an estimate for the issue you reported. Any safety recommendations will come with a separate estimate.",
+      [
+        1,
+        2
+      ],
+      "Creating Estimate"
+    ],
+    [
+      "Concern Approval 4",
+      4,
+      "Please review the estimate for your original concern. We’ll send a separate estimate for any safety work.",
+      [
+        1,
+        2,
+        3
+      ],
+      "Awaiting Repair Approval"
+    ],
+    [
+      "Inspection needed 5",
+      5,
+      "Your vehicle is waiting for a safety inspection.",
+      [],
+      "Safety inspection pending"
+    ],
+    [
+      "Performing Insp 6",
+      5,
+      "We’re checking your vehicle for safety concerns. If we find any, we’ll send a separate estimate for your review.",
+      [],
+      "Safety inspection underway"
+    ],
+    [
+      "Inspection done 7",
+      5,
+      "We’ve finished the safety check. Any recommended safety work will have its own estimate.",
+      [
+        5
+      ],
+      "Safety inspection complete"
+    ],
+    [
+      "Awaiting Insp Appr 8",
+      6,
+      "Please review the separate estimate for the safety concerns we found. We’re waiting for your approval.",
+      [
+        5
+      ],
+      "Safety estimate ready"
+    ],
+    [
+      "Parts Ordered 9",
+      7,
+      "We’ve ordered the parts and are waiting for them to arrive.",
+      [],
+      "Parts Ordered"
+    ],
+    [
+      "Ext Warranty Call",
+      0,
+      "Your order is awaiting a warranty follow-up."
+    ],
+    [
+      "Extended Warranty APP",
+      0,
+      "Please contact your advisor for the warranty decision."
+    ],
+    [
+      "Parts In, Waiting Cust",
+      8,
+      "Your parts have arrived. Please contact your advisor about the next step."
+    ]
+  ],
+  "3": [
+    [
+      "Needs To Be Submitted",
+      0,
+      "Paperwork is pending. Please confirm pickup with your advisor."
+    ],
+    [
+      "Customer Pickup BP",
+      12,
+      "Your vehicle is ready for pickup."
+    ],
+    [
+      "Customer Pickup Q/L",
+      12,
+      "Your vehicle is ready for pickup."
+    ],
+    [
+      "BALANCE DUE",
+      0,
+      "Please contact your advisor about the remaining balance before pickup."
+    ],
+    [
+      "Extended Warranty",
+      0,
+      "Your order is in extended warranty processing. Please confirm pickup with your advisor."
+    ],
+    [
+      "Vendor Warranty",
+      0,
+      "Your order is in vendor warranty processing. Please confirm pickup with your advisor."
+    ]
+  ]
+}

@@ -4,7 +4,7 @@ frontend:
     build:
       commands:
         - mkdir -p build_output
-        - find . -mindepth 1 -maxdepth 1 -not -name 'build_output' -not -name '.git' -not -name 'amplify.yml' -exec cp -r {} build_output/ \;
+        - find . -mindepth 1 -maxdepth 1 -not -name 'build_output' -not -name '.git' -not -name 'amplify.yml' -not -name 'functions' -not -name '.env*' -exec cp -r {} build_output/ \;
         - ls -F build_output/
   artifacts:
     baseDirectory: build_output
