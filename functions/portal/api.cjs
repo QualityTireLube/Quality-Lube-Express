@@ -1,3 +1,4 @@
+const board=require('./board.cjs')
 const admin=require('firebase-admin')
 const {onRequest}=require('firebase-functions/v2/https')
 const {onSchedule}=require('firebase-functions/v2/scheduler')
@@ -12,19 +13,22 @@ async function staff(req){
  if(!user)return false
  const ids=(process.env.PORTAL_ADMIN_UIDS||'').split(',').map(x=>x.trim())
  const profile=(await db.collection('admin_users').doc(user.uid).get()).data()
- return access(profile,ids.includes(user.uid))
+ const rights=access(profile,ids.includes(user.uid))
+ return {...rights,uid:user.uid,board:!!rights.orders||(profile?.status==='approved'&&Array.isArray(profile.allowedTabs)&&profile.allowedTabs.includes('ro-status-tab'))}
 }
-async function orders(api,oilOnly){
+async function orders(api,oilOnly,capture){
  const {inspectOil}=await import('./oil.mjs')
  const map=new Map()
  await api.inventory((row,o)=>map.set(o.id,{row,o}))
  const rows=[]
  for(const {row,o} of map.values()){
+  capture?.push(o)
   if(!oilOnly){rows.push(row);continue}
   let jobs=inspectOil(o)
   if(!jobs){
    const d=await api.get('repair-orders/'+o.id)
    if(!api.sameOrder(o,d))continue
+   if(capture)capture[capture.length-1]=d
    jobs=inspectOil(d)
   }
   if(!jobs)throw Error('Missing job information')
@@ -38,14 +42,15 @@ async function orders(api,oilOnly){
 }
 exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN_UIDS'],cors:['https://qualitytirelube.com','https://www.qualitytirelube.com']},async(req,res)=>{
  res.set('Cache-Control','no-store')
- if(req.method!=='POST'||!req.is('application/json')||!req.body||req.rawBody.length>2048)return res.sendStatus(400)
+ if(req.method!=='POST'||!req.is('application/json')||!req.body||req.rawBody.length>(req.path==='/staff/board'?65536:2048))return res.sendStatus(400)
  try{
   const api=await import('./tracker.mjs')
   if(['/login','/status','/logout','/estimate'].includes(req.path))return await api.handle(req,res,db)
-  const action=/^\/staff\/(orders|oil|print|toggle|submit)$/.exec(req.path)?.[1]
+  const action=/^\/staff\/(orders|oil|print|toggle|submit|board)$/.exec(req.path)?.[1]
   if(!action)return res.sendStatus(404)
   const rights=await staff(req)
   if(!rights?.[action])return res.sendStatus(403)
+  if(action==='board')return await board.serve(db,api.shop,rights,req.body,res)
   if(req.path==='/staff/orders')return res.json({rows:await orders(api,false)})
   const ref=config(api.shop)
   if(req.path==='/staff/oil'){
@@ -80,7 +85,8 @@ const {runMinute,pending,claim}=require('./schedule.cjs')
 async function scan(slot){
  const api=await import('./tracker.mjs')
  const ref=config(api.shop)
- const initial=await claim(db,ref,slot)
+ const settings=await board.root(db,api.shop).collection('settings').doc('workflow').get().then(d=>d.data()).catch(()=>null)
+ const initial=await claim(db,ref,slot,Date.now,settings?.enabled===true)
  if(!initial)return false
  const started=Date.now()
  let summary='Scan incomplete. Retrying at the next check.'
@@ -88,7 +94,17 @@ async function scan(slot){
  try{
   const {submit}=await import('./submit.mjs')
   const counts={}
-  const jobs=await orders(api,true)
+  const captured=[]
+  const jobs=await orders(api,!!initial.enabled,captured)
+  async function syncBoard(){
+   if(!settings?.enabled)return
+   try{await board.collect(db,api,captured,settings)}
+   catch(e){
+    if(e.message==='Provider HTTP 429')throw e
+    console.warn('Board collection incomplete',e.name)
+   }
+  }
+  if(!initial.enabled){await syncBoard();summary='Auto Generate off';return true}
   const todo=await pending(db,api.shop,jobs,slot)
   const saved=jobs.filter(j=>j.eligible).length-todo.length
   if(saved)counts.already_saved=saved
@@ -107,6 +123,7 @@ async function scan(slot){
    }
    counts[status]=(counts[status]||0)+1
   }
+  await syncBoard()
   summary=Object.entries(counts).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')||'No approved matches'
   return true
  }catch(err){

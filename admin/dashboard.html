@@ -3853,13 +3853,13 @@
         </div>
 
         <!-- Labels Tab -->
-        <section class="tab-pane fade p-3" id="ro-status-tab">
+        <section class="tab-pane fade p-3" id="ro-status-tab"><div id="techRoot"></div><div id="techOrders">
           <div class="d-flex align-items-center flex-wrap gap-2"><h3 class="me-auto">RO Status</h3><a class="btn btn-outline-primary" href="https://qualitytirelube.com/ro-status" target="_blank" rel="noopener">Open customer portal</a>
             <button data-refresh="ro-status" class="btn btn-primary">Refresh</button></div>
           <p class="text-muted mt-2">Active repair orders. Share the customer portal URL directly.</p>
           <p role="status" id="ro-status-info"></p>
           <input class="form-control mb-3" type="search" id="ro-status-filter" aria-label="Filter RO Status" placeholder="Search by RO or job status">
-          <div class="table-responsive"><table class="table table-hover align-middle" id="ro-status-table"></table></div>
+          <div class="table-responsive"><table class="table table-hover align-middle" id="ro-status-table"></table></div></div>
         </section>
         <section class="tab-pane fade p-3" id="auto-sticker-tab">
           <div class="d-flex align-items-center flex-wrap gap-2"><h3 class="me-auto">Auto Sticker</h3><button class="btn btn-outline-primary" role="switch" id="portalToggle" aria-checked="false" disabled>Auto Generate</button><button type="button" class="btn btn-outline-primary" id="portalPrint" role="switch" disabled>Auto Print</button><a class="btn btn-outline-primary" href="labels.html">Labels &amp; Stickers</a>
@@ -5842,7 +5842,7 @@
 
     <!-- User Management System (needs auth/db globals) -->
     <script src="../assets/js/admin-users.js?v=ro1"></script>
-    <script src="../assets/js/ro-portal.js?v=ro-access-1"></script>
+    <link rel="stylesheet" href="/assets/tech.css"><script src="/assets/js/tech-time.js"></script><script src="/assets/js/tech.js"></script><script src="../assets/js/ro-portal.js?v=ro-access-1"></script>
 
     <script>
       let allSubmissions = [];
@@ -5877,7 +5877,7 @@
             userDoc.allowedTabs = [...userDoc.allowedTabs, 'ro-status-tab'];
           }
           UserManagement.enforceTabAccess(userDoc);
-          window.startROPortal(userDoc);
+          window.startROPortal(userDoc); window.startTech?.(userDoc);
 
           // Initialize user management (loads user list for the Users tab)
           await UserManagement.init(userDoc);

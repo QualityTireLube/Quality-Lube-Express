@@ -1,0 +1,190 @@
+#techRoot {
+  color: #18304c;
+  font: 16px/1.45 system-ui;
+}
+#techRoot :is(button, input, select) {
+  border: 1px solid #bdcbda;
+  border-radius: 7px;
+  background: white;
+  color: #173454;
+  padding: 7px 10px;
+  margin: 3px;
+  max-width: 100%;
+}
+#techRoot button:hover,
+#techRoot .selected {
+  background: #1557ae;
+  color: white;
+}
+#techRoot label {
+  padding: 6px;
+}
+#techRoot .tbScroll {
+  overflow: auto;
+}
+#techRoot td input {
+  width: 155px;
+}
+#techRoot td:last-child input {
+  width: 72px;
+}
+#techRoot .tbNav {
+  margin-bottom: 15px;
+  border-bottom: 1px solid #d6dfe8;
+  padding-bottom: 10px;
+}
+#techRoot h4,
+#techRoot h5 {
+  margin: 18px 0 8px;
+}
+#techRoot details {
+  border-bottom: 1px solid #ccd7e3;
+  padding: 8px;
+}
+#techRoot details div {
+  padding-left: 22px;
+}
+#techRoot summary {
+  font-weight: 700;
+}
+#techRoot.tv {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #09121e;
+  color: white;
+  overflow: auto;
+  padding: 10px;
+}
+#techRoot.tv .tbNav {
+  display: none;
+}
+#techRoot .tbScreen {
+  --card: #1b3044;
+  --ink: #edf6ff;
+  --line: #365067;
+  background: #0b1726;
+  color: var(--ink);
+  padding: 12px;
+  border-radius: 12px;
+}
+#techRoot .light {
+  --card: white;
+  --ink: #142b45;
+  --line: #c5d4e4;
+  background: #e7eef6;
+}
+#techRoot .tbHead,
+#techRoot .tbMeter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#techRoot .tbMeter {
+  font-size: 0.82em;
+  margin: 7px 0;
+}
+#techRoot progress {
+  accent-color: #1ccd95;
+  height: 13px;
+  flex: 1;
+  min-width: 70px;
+}
+#techRoot .tbHead strong {
+  margin-right: auto;
+  font-size: 1.3em;
+}
+#techRoot .tbHead img {
+  width: 125px;
+  background: #000;
+  border-radius: 5px;
+}
+#techRoot .tbGrid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow: auto;
+}
+#techRoot.tv .tbGrid {
+  height: calc(100dvh - 145px);
+}
+#techRoot .tbGrid section {
+  padding: 0;
+  background: transparent;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#techRoot .tbGrid h3 {
+  font: bold 1em system-ui;
+  color: var(--ink);
+  position: sticky;
+  top: 0;
+  background: var(--card);
+  border-top: 4px solid #559ef5;
+  padding: 10px;
+  margin: 14px 0 8px;
+}
+#techRoot .tbGrid article {
+  background: var(--card);
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+#techRoot article strong {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1.18em;
+}
+#techRoot article small {
+  font-size: 0.8em;
+}
+#techRoot article footer {
+  background: none;
+  color: inherit;
+  padding: 0;
+  margin-top: 9px;
+  font-weight: 700;
+}
+#techRoot article.ready {
+  border-color: #15cb96;
+}
+#techRoot article.late {
+  border: 3px solid #f86855;
+}
+#techRoot article.changed {
+  box-shadow: inset 0 0 0 4px #ffc24a;
+}
+#techRoot .tbJob {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+#techRoot .tbJob b {
+  color: #20be90;
+}
+#techRoot .pending b {
+  color: #d69214;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #tbReport,
+  #tbReport * {
+    visibility: visible;
+  }
+  #tbReport {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  #tbReport button {
+    display: none;
+  }
+}
+#techRoot.tbFlash .tbHead {
+  box-shadow: inset 0 -4px #ffc24a;
+}

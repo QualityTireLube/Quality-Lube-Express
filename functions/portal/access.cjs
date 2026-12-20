@@ -8,7 +8,7 @@ module.exports = function access(profile, listed) {
   return {
     orders: oil || (listed && tabs.includes('ro-status-tab')),
     oil,
-    submit: listed && oil,
+    submit: oil,
     toggle: manage,
     print: manage
   }
