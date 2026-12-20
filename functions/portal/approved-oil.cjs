@@ -25,7 +25,7 @@ module.exports = async function approvedOil(db, job, intervals = defaults) {
   if (!oilTypeName || ![days,miles].every(n => Number.isSafeInteger(n) && n > 0)) errors.push('oilTypeKey');
   if (errors.length) return {status:'needs_review', errors};
   next.setUTCDate(next.getUTCDate()+days);
-  const id = 'ro_' + require('node:crypto').createHash('sha256').update(JSON.stringify(ids)).digest('hex');
+  const id = require('./schedule.cjs').stickerId(...ids);
   const ref = db.collection('static_stickers').doc(id);
   const vehicleInfo = [job.year, job.make, job.model].filter(Boolean).join(' ');
   const compare=old=>({status:Object.entries({vin,mileage,oilTypeKey}).some(([k,v])=>old[k]!==v)?'needs_review':'duplicate',id})

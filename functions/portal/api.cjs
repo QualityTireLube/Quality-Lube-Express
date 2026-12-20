@@ -4,15 +4,15 @@ const {onSchedule}=require('firebase-functions/v2/scheduler')
 const db=admin.firestore()
 const options={region:'us-central1',secrets:['TEK_CLIENT_ID','TEK_CLIENT_SECRET','TEK_SHOP_ID'],maxInstances:3,timeoutSeconds:120}
 const config=shop=>db.collection('portal_control').doc(String(shop))
-async function staff(req,tab){
+const access=require('./access.cjs')
+async function staff(req){
  const token=req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
  if(!token)return false
  const user=await admin.auth().verifyIdToken(token,true).catch(()=>null)
  if(!user)return false
  const ids=(process.env.PORTAL_ADMIN_UIDS||'').split(',').map(x=>x.trim())
- if(!ids.includes(user.uid))return false
  const profile=(await db.collection('admin_users').doc(user.uid).get()).data()
- return profile?.status==='approved'&&(profile.role==='admin'||(Array.isArray(profile.allowedTabs)&&profile.allowedTabs.includes(tab)))
+ return access(profile,ids.includes(user.uid))
 }
 async function orders(api,oilOnly){
  const {inspectOil}=await import('./oil.mjs')
@@ -42,16 +42,17 @@ exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN
  try{
   const api=await import('./tracker.mjs')
   if(['/login','/status','/logout','/estimate'].includes(req.path))return await api.handle(req,res,db)
-  if(!await staff(req,req.path==='/staff/orders'?'ro-status-tab':'auto-sticker-tab'))return res.sendStatus(403)
+  const action=/^\/staff\/(orders|oil|print|toggle|submit)$/.exec(req.path)?.[1]
+  if(!action)return res.sendStatus(404)
+  const rights=await staff(req)
+  if(!rights?.[action])return res.sendStatus(403)
   if(req.path==='/staff/orders')return res.json({rows:await orders(api,false)})
   const ref=config(api.shop)
   if(req.path==='/staff/oil'){
    const state=(await ref.get()).data()||{}
-   return res.json({rows:await orders(api,true),printer:state.autoPrinter?.systemName||null,enabled:state.enabled===true,last:state.last||null,summary:state.summary||''})
+   return res.json({rows:await orders(api,true),canSubmit:rights.submit,canManage:rights.toggle,printer:state.autoPrinter?.systemName||null,enabled:state.enabled===true,last:state.last||null,summary:state.summary||''})
   }
   if(req.path==='/staff/print'&&typeof req.body.enabled==='boolean'){
-   const user=await admin.auth().verifyIdToken(req.headers.authorization.slice(7),true)
-   if((await db.collection('admin_users').doc(user.uid).get()).data()?.role!=='admin')return res.sendStatus(403)
    let autoPrinter=null
    if(req.body.enabled){
     const {id,systemName}=req.body
@@ -75,22 +76,53 @@ exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN
   res.sendStatus(404)
  }catch{if(!res.headersSent)res.status(503).json({error:'Service temporarily unavailable'})}
 })
-exports.autoStickerScan=onSchedule({...options,schedule:'every 1 minutes',timeoutSeconds:300,maxInstances:1},async()=>{
+const {runMinute,pending,claim}=require('./schedule.cjs')
+async function scan(slot){
  const api=await import('./tracker.mjs')
  const ref=config(api.shop)
- const initial=(await ref.get()).data()
- if(initial?.enabled!==true)return
+ const initial=await claim(db,ref,slot)
+ if(!initial)return false
+ const started=Date.now()
+ let summary='Scan incomplete. Retrying at the next check.'
+ let retryAfter=0
  try{
   const {submit}=await import('./submit.mjs')
   const counts={}
-  for(const j of await orders(api,true)){
-   if(!j.eligible)continue
+  const jobs=await orders(api,true)
+  const todo=await pending(db,api.shop,jobs,slot)
+  const saved=jobs.filter(j=>j.eligible).length-todo.length
+  if(saved)counts.already_saved=saved
+  for(const j of todo){
    const state=(await ref.get()).data()
-   if(!state?.enabled||state.revision!==initial.revision)return
+   if(!state?.enabled||state.revision!==initial.revision){
+    summary='Settings changed. Scan stopped.'
+    return false
+   }
    let status
-   try{status=await submit({...api,db,allowed:()=>true,control:{ref,revision:initial.revision}},j.ro,j.id)}catch{status="retry_pending"}
+   try{
+    status=await submit({...api,db,allowed:()=>true,control:{ref,revision:initial.revision}},j.ro,j.id)
+   }catch(err){
+    if(err.message==='Provider HTTP 429')throw err
+    status='retry_pending'
+   }
    counts[status]=(counts[status]||0)+1
   }
-  await ref.set({last:new Date().toISOString(),summary:Object.entries(counts).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')||'No approved matches'},{merge:true})
- }catch{await ref.set({last:new Date().toISOString(),summary:'Scan incomplete. Retrying next minute.'},{merge:true})}
-})
+  summary=Object.entries(counts).map(([k,v])=>v+' '+k.replaceAll('_',' ')).join(' · ')||'No approved matches'
+  return true
+ }catch(err){
+  if(err.message==='Provider HTTP 429'){
+   retryAfter=Date.now()+120000
+   summary='Tekmetric rate limit. Paused for at least two minutes.'
+  }
+  console.warn('Sticker scan incomplete',{rateLimited:!!retryAfter})
+  return false
+ }finally{
+  const ms=Date.now()-started
+  await ref.update({last:new Date().toISOString(),summary:summary+' · '+(ms/1000).toFixed(1)+'s',busyUntil:0,retryAfter})
+ }
+}
+
+// Fractional CPU limits billed idle time during the mid-minute wait.
+exports.autoStickerScan=onSchedule({...options,schedule:'* * * * *',timeZone:'UTC',
+ timeoutSeconds:300,maxInstances:1,concurrency:1,cpu:'gcf_gen1',memory:'256MiB'},
+ event=>runMinute(event.scheduleTime,scan))

@@ -13,7 +13,7 @@ window.startROPortal=function(profile){
   if(profile.role!=='admin'&&!profile.allowedTabs?.includes(name+'-tab'))continue
   const oil=name==='auto-sticker',table=$(name+'-table'),info=$(name+'-info'),filter=$(name+'-filter')
   const refresh=document.querySelector('[data-refresh="'+name+'"]')
-  const results=new Map(); let rows=[],busy=false
+  const results=new Map(); let rows=[],busy=false,canSubmit=false,canManage=false
   const head=table.createTHead().insertRow()
   for(const label of oil?['RO #','Job','Oil type','Approval','Sticker']:['RO #','Status','Shop label','Tracker stage','Customer update'])head.append(text('th',label))
   const tbody=table.createTBody()
@@ -27,6 +27,7 @@ window.startROPortal=function(profile){
     if(!oil)continue
     const cell=row.insertCell()
     if(!j.eligible){cell.textContent=j.result==='Oil change'?'Awaiting approval':j.result;continue}
+    if(!canSubmit){cell.textContent='View only';continue}
     const key=j.roId+':'+j.id
     const state=results.get(key)
     if(state)cell.append(text('div',state))
@@ -55,11 +56,11 @@ window.startROPortal=function(profile){
    toggle.setAttribute('aria-checked',String(enabled))
    toggle.className=enabled?'btn btn-success':'btn btn-outline-primary'
    toggle.textContent='Auto Generate · '+(enabled?'ON':'OFF')
-   toggle.disabled=false
+   toggle.disabled=!canManage
   }
   const print=$('portalPrint')
   function showPrinter(printer){
-   print.disabled=profile.role!=='admin'
+   print.disabled=!canManage
    print.className=printer?'btn btn-success':'btn btn-outline-primary'
    print.setAttribute('aria-checked',String(!!printer))
    print.textContent=printer?'Auto Print · ON · '+printer:'Auto Print · OFF'
@@ -85,6 +86,8 @@ window.startROPortal=function(profile){
    info.textContent='Checking Tekmetric…'
    try{
     const data=await call(oil?'oil':'orders')
+    canSubmit=data.canSubmit===true
+    canManage=data.canManage===true
     rows=data.rows;render()
     if(oil){showSwitch(data.enabled);showPrinter(data.printer)}
     info.textContent=rows.length+(oil?' oil jobs':' orders')+' · Updated '+new Date().toLocaleTimeString()+(data.last?' · Last scan '+new Date(data.last).toLocaleString()+' · '+data.summary:'')
@@ -103,6 +106,19 @@ window.startROPortal=function(profile){
   const tab=document.querySelector('a[href="#'+name+'-tab"]')
   tab.addEventListener('shown.bs.tab',load)
   if(tab.classList.contains('active'))load()
-  setInterval(()=>{if(!document.hidden&&tab.classList.contains('active'))load()},60000)
+  if(oil){
+   const central=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',hour:'2-digit',hourCycle:'h23'})
+   let lastSlot=Math.floor(Date.now()/30000)
+   setInterval(()=>{
+    const slot=Math.floor(Date.now()/30000)
+    if(slot===lastSlot)return
+    lastSlot=slot
+    const hour=Number(central.format(Date.now()))
+    if((hour<6||hour>=19)&&slot%10!==0)return
+    if(!document.hidden&&tab.classList.contains('active'))load()
+   },1000)
+  }else{
+   setInterval(()=>{if(!document.hidden&&tab.classList.contains('active'))load()},60000)
+  }
  }
 }
