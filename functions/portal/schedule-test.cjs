@@ -24,7 +24,7 @@ async function test(){
  assert.deepEqual(await run(70000,true),[1500])
  assert.deepEqual(await run(0,false),[1500])
  const state={enabled:true}
- const db={runTransaction:fn=>fn({get:async()=>({data:()=>state}),update:(_,d)=>Object.assign(state,d)})}
+ const db={runTransaction:fn=>fn({get:async()=>({data:()=>state}),set:(_,d)=>Object.assign(state,d)})}
  assert.ok(await claim(db,{},t,()=>t))
  assert.equal(await claim(db,{},t+30000,()=>t+30000),null)
  state.busyUntil=0

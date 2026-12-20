@@ -32,13 +32,13 @@ async function pending(db, shop, jobs, slot) {
   return eligible.filter((_,i)=>!saved[i].exists)
 }
 
-async function claim(db, ref, slot, now=Date.now) {
+async function claim(db, ref, slot, now=Date.now, board=false) {
   return db.runTransaction(async tx=>{
-    const state=(await tx.get(ref)).data()
+    const state=(await tx.get(ref)).data()||{}
     const t=now()
-    if (!state?.enabled || t-slot>=30000 || state.scanSlot>=slot ||
+    if ((!state?.enabled && !board) || t-slot>=30000 || state.scanSlot>=slot ||
         state.busyUntil>t || state.retryAfter>t) return null
-    tx.update(ref,{scanSlot:slot,busyUntil:t+305000})
+    tx.set(ref,{scanSlot:slot,busyUntil:t+305000},{merge:true})
     return state
   })
 }
