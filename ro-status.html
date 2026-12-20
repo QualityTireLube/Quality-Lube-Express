@@ -4,11 +4,11 @@
 [hidden]{display:none!important}
 :root{--ink:#102440;--blue:#164ed1;--gold:#ffcb49}
 *{box-sizing:border-box}body{margin:0;background:#edf2f8;color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-header{background:#102440;color:white;border-bottom:4px solid var(--gold)}
+header{background:#000;color:white;border-bottom:4px solid var(--gold)}
 nav,.top,.bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-nav{max-width:930px;margin:auto;padding:22px 20px;font-size:13px;font-weight:600}
-.brand{font:italic 1000 25px/.95 Arial;letter-spacing:-1px}.brand:before{content:"///";color:var(--gold);margin-right:6px;letter-spacing:-2px}
-.brand small{display:block;text-align:right;font:700 9px Arial;letter-spacing:2px;margin-top:5px}
+nav{max-width:930px;margin:auto;padding:12px 20px;font-size:13px;font-weight:600}
+.brand img{display:block;width:min(48vw,167px);height:auto}
+
 main{width:min(880px,94%);margin:5vh auto}article{background:white;padding:clamp(18px,4vw,36px);border:1px solid #dce4ee;border-radius:24px;box-shadow:0 16px 45px #18345a10}
 article:has(form:not([hidden])){max-width:480px;margin:auto}
 h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,32px);letter-spacing:-1px;line-height:1.18}
@@ -32,7 +32,7 @@ form p,footer{color:#52657f;margin:14px 0}footer{text-align:center;font-size:14p
 label{font-weight:650;display:block}input,button,select{font:inherit;padding:13px;border-radius:10px;border:1px solid #a9b9cd}
 input,form button{display:block;width:100%;margin:6px 0 18px}button{font-weight:700;cursor:pointer;color:white;background:var(--blue);border:none}button:disabled{opacity:.5}.secondary{color:var(--blue);background:#eff5ff;padding:10px 15px}
 #notice:not(:empty){color:#932d10;margin:15px 0}select{max-width:100%}
-@media(max-width:620px){nav{padding:16px}nav>span{font-size:11px}.brand{font-size:20px}.brand small{font-size:8px}main{margin:20px auto}.hero{display:block;margin:16px 0 24px}.copy{width:100%;padding:22px 20px 0}.car{display:block;width:210px;margin:-5px 0 0 auto}li{font-size:clamp(10px,2.8vw,13px)}li b{height:36px;width:36px}li svg{width:19px}li:not(:last-child):after{top:16px}#time{max-width:63%}ol{margin-bottom:20px}.bottom{font-size:12px}}
+@media(max-width:620px){nav{padding:16px}nav>span{font-size:11px}main{margin:20px auto}.hero{display:block;margin:16px 0 24px}.copy{width:100%;padding:22px 20px 0}.car{display:block;width:210px;margin:-5px 0 0 auto}li{font-size:clamp(10px,2.8vw,13px)}li b{height:36px;width:36px}li svg{width:19px}li:not(:last-child):after{top:16px}#time{max-width:63%}ol{margin-bottom:20px}.bottom{font-size:12px}}
 .car{width:46%;align-self:center}.copy{width:54%}
 @media(max-width:720px){.hero{display:block}.copy{width:100%;padding:22px 20px 0}.car{display:block;width:min(86%,310px);margin:4px auto 0}ol{flex-wrap:wrap;justify-content:center;row-gap:16px}li{flex:0 0 25%;font-size:12px}li:nth-child(4):after{display:none}li b{margin-bottom:6px}}
 @media(max-width:360px){li{font-size:11px}}
@@ -40,7 +40,7 @@ input,form button{display:block;width:100%;margin:6px 0 18px}button{font-weight:
 @media(max-width:650px){#time{max-width:100%;width:100%}#manual{margin-left:0}}
 #estimate{margin-top:16px;background:var(--gold);color:var(--ink);font-size:15px}
 </style>
-<header><nav><div class="brand">QUALITY TIRE<small>&amp; CAR CARE CENTER</small></div><span>Vehicle tracker</span></nav></header>
+<header><nav><a class="brand" href="/"><img src="/assets/img/logo-01.png" width="418" height="150" alt="Quality Tire &amp; Car Care Center home"></a><span>Vehicle tracker</span></nav></header>
 <main><article>
 <form id="entry">
 <h1>Track my vehicle</h1><p>Use any phone number on file for this repair order.</p>
