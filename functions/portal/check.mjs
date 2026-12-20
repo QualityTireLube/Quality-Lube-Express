@@ -26,7 +26,8 @@ assert.equal(result.data.vehicle,'2003 Honda Accord')
 assert(!JSON.stringify(result).includes(vehicle.vin))
 await customer('/logout',data)
 assert.equal((await customer('/status',data)).n,403)
-const deps={...api,db,allowed:()=>true}
+const signals=[]
+const deps={...api,db,allowed:()=>true,notify:s=>signals.push(s)}
 job.authorized=false
 assert.equal(await submit(deps,42,45),'not_eligible')
 job.authorized=true
@@ -42,3 +43,39 @@ assert.equal(sticker.oilTypeKey,'delvac')
 order.milesIn++
 assert.equal(await submit(deps,42,45),'needs_review')
 console.log('Mock customer access, approval, toggle, sticker, duplicate and change checks passed')
+order.milesIn--
+const target={id:'shop_GODEX',systemName:'GODEX',clientId:'shop'}
+ref.set({enabled:true,revision:3,autoPrinter:target})
+db.collection('printers').doc(target.id).set(target)
+const jobs=()=>[...records.values()].filter(r=>r.pdfData)
+assert.equal(await submit(deps,42,45),'duplicate')
+assert.equal(jobs().length,0)
+job.id=46
+assert.equal(await submit({...deps,control:{ref,revision:3}},42,46),'queued')
+assert.equal(await submit(deps,42,46),'duplicate')
+assert.equal(jobs().length,1)
+const queued=jobs()[0]
+assert.deepEqual(signals.map(s=>s.jobId),[queued.id])
+assert.equal(queued.copies,1)
+assert.equal(queued.printerId,target.id)
+assert.equal(queued.status,'pending')
+const {PDFDocument}=await import('pdf-lib')
+const pdf=await PDFDocument.load(queued.pdfData)
+assert.equal(pdf.getPageCount(),1)
+assert.equal(Math.round(pdf.getPage(0).getHeight()),180)
+job.id=47
+db.collection('printers').doc(target.id).delete()
+assert.equal(await submit(deps,42,47),'print_failed')
+assert.equal(jobs().length,1)
+ref.set({enabled:false})
+job.id=48
+assert.equal(await submit(deps,42,48),'created')
+assert.equal(jobs().length,1)
+console.log('Auto Print PDF, queue, duplicate, missing printer and off checks passed')
+job.id=46
+for(const [key,r] of records)if(key.startsWith('printJobs/')||r.printJobId===queued.id)records.delete(key)
+ref.set({enabled:true,revision:4,autoPrinter:target})
+db.collection('printers').doc(target.id).set(target)
+assert.equal(await submit(deps,42,46),'created')
+assert.equal(jobs().length,0)
+assert.equal(signals.length,1)

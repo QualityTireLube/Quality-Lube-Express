@@ -13,7 +13,7 @@ window.startROPortal=function(profile){
   if(profile.role!=='admin'&&!profile.allowedTabs?.includes(name+'-tab'))continue
   const oil=name==='auto-sticker',table=$(name+'-table'),info=$(name+'-info'),filter=$(name+'-filter')
   const refresh=document.querySelector('[data-refresh="'+name+'"]')
-  let rows=[],busy=false
+  const results=new Map(); let rows=[],busy=false
   const head=table.createTHead().insertRow()
   for(const label of oil?['RO #','Job','Oil type','Approval','Sticker']:['RO #','Status','Shop label','Tracker stage','Customer update'])head.append(text('th',label))
   const tbody=table.createTBody()
@@ -27,15 +27,26 @@ window.startROPortal=function(profile){
     if(!oil)continue
     const cell=row.insertCell()
     if(!j.eligible){cell.textContent=j.result==='Oil change'?'Awaiting approval':j.result;continue}
-    const button=text('button','Create sticker')
+    const key=j.roId+':'+j.id
+    const state=results.get(key)
+    if(state)cell.append(text('div',state))
+    if(state==='Saving…')continue
+    const button=text('button',state?'Recheck sticker':'Create sticker')
+    button.type='button'
     button.className='btn btn-sm btn-primary'
     cell.append(button)
     button.onclick=async()=>{
-     button.disabled=true
+     results.set(key,'Saving…')
+     render()
      try{
       const {status}=await call('submit',{ro:j.ro,jobId:j.id})
-      cell.textContent=({created:'Saved to Labels',duplicate:'Already saved',needs_review:'Review sticker data',not_eligible:'No longer eligible'})[status]||'Refresh and review'
-     }catch(e){button.disabled=false;info.textContent=e.message}
+      const saved=['created','duplicate','queued','print_failed'].includes(status)
+      results.set(key,({queued:'Saved · Print queued',print_failed:'Saved · Print failed, use Labels',created:'Saved to Labels',duplicate:'Already saved',needs_review:'Check VIN, mileage, VIN decoding or existing sticker',not_eligible:'Check approval and oil type',changed:'Order changed. Refresh.',inactive:'Order unavailable. Refresh.'})[status]||'Review order')
+      if(saved&&typeof StickerSystem!=='undefined'){
+       StickerSystem.loadStickers().then(()=>LabelSystem._renderClStickerList()).catch(()=>{info.textContent='Reload Labels to see saved stickers.'})
+      }
+     }catch(e){results.set(key,'Save unconfirmed. '+e.message)}
+     render()
     }
    }
    if(!tbody.rows.length){const cell=tbody.insertRow().insertCell();cell.colSpan=5;cell.textContent='No matching jobs or orders.'}
@@ -43,8 +54,30 @@ window.startROPortal=function(profile){
   function showSwitch(enabled){
    toggle.setAttribute('aria-checked',String(enabled))
    toggle.className=enabled?'btn btn-success':'btn btn-outline-primary'
-   toggle.textContent='Auto Sticker · '+(enabled?'ON':'OFF')
+   toggle.textContent='Auto Generate · '+(enabled?'ON':'OFF')
    toggle.disabled=false
+  }
+  const print=$('portalPrint')
+  function showPrinter(printer){
+   print.disabled=profile.role!=='admin'
+   print.className=printer?'btn btn-success':'btn btn-outline-primary'
+   print.setAttribute('aria-checked',String(!!printer))
+   print.textContent=printer?'Auto Print · ON · '+printer:'Auto Print · OFF'
+  }
+  if(oil)print.onclick=async()=>{
+   const enabled=print.getAttribute('aria-checked')!=='true'
+   const body={enabled}
+   if(enabled){
+    const {id,systemName}=LabelSystem.getDefaultPrinter('sticker')
+    if(LabelSystem.testMode)return alert('Turn off Labels test mode before enabling live printing.')
+    if(!id||!systemName||JSON.parse(localStorage.getItem('labelSettings')||'{}').defaultStickerPaperSize!=='GODEX')
+     return alert('Save a default GODEX printer and GODEX paper under Labels → Print Settings first.')
+    if(!confirm('Print one copy of every new RO sticker on '+systemName+' for this shop? This includes Create sticker and scheduled jobs. Previously saved stickers will be skipped.'))return
+    Object.assign(body,{id,systemName})
+   }
+   print.disabled=true
+   try{showPrinter((await call('print',body)).printer)}
+   catch{info.textContent='Print setting unconfirmed. Refresh and verify the saved printer in Labels.'}
   }
   async function load(){
    if(busy)return
@@ -53,14 +86,14 @@ window.startROPortal=function(profile){
    try{
     const data=await call(oil?'oil':'orders')
     rows=data.rows;render()
-    if(oil)showSwitch(data.enabled)
+    if(oil){showSwitch(data.enabled);showPrinter(data.printer)}
     info.textContent=rows.length+(oil?' oil jobs':' orders')+' · Updated '+new Date().toLocaleTimeString()+(data.last?' · Last scan '+new Date(data.last).toLocaleString()+' · '+data.summary:'')
    }catch(e){info.textContent=e.message+' Any visible data may be outdated.'}
    finally{busy=refresh.disabled=false}
   }
   if(oil)toggle.onclick=async()=>{
    const enabled=toggle.getAttribute('aria-checked')!=='true'
-   if(enabled&&!confirm('Save stickers for all eligible active and future oil jobs? This includes existing approvals.'))return
+   if(enabled&&!confirm('Save stickers for all eligible active and future oil jobs? This includes existing approvals. If Auto Print is on, newly created stickers will print.'))return
    toggle.disabled=true
    try{showSwitch((await call('toggle',{enabled})).enabled)}
    catch(e){info.textContent=e.message+' Refresh to verify the switch.'}
