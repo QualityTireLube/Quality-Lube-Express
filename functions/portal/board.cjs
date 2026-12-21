@@ -184,6 +184,14 @@ async function pages(api, path) {
   }
   throw Error('Page limit')
 }
+function laborTech(job) {
+  const lines = Array.isArray(job.labor) ? job.labor : []
+  const ids = new Set(lines.filter(l => l && !l.deletedDate && !l.archived)
+    .map(l => Number(l.technicianId))
+    .filter(id => Number.isSafeInteger(id) && id > 0))
+  return ids.size === 1 ? [...ids][0] : null
+}
+
 async function collect(db, api, orders, settings) {
   const base = root(db, api.shop),
     prev = (await base.get()).data() || {},
@@ -203,7 +211,7 @@ async function collect(db, api, orders, settings) {
   let warning = '',
     names = prev.names || {},
     roster = prev.roster || [], namesAt = prev.namesAt || 0
-  const full = !prev.full || now - prev.full > 600000
+  const full = !prev.laborAware || !prev.full || now - prev.full > 600000
   const query =
     'jobs?shop=' +
     api.shop +
@@ -275,7 +283,7 @@ async function collect(db, api, orders, settings) {
       jobs.push({
         id: j.id,
         title: String(j.name || 'Service').slice(0, 130),
-        tech: j.technicianId || null,
+        tech: j.technicianId || laborTech(j),
         ok,
         done,
         declined: j.declined === true || !!j.declinedDate,
@@ -327,7 +335,7 @@ async function collect(db, api, orders, settings) {
     warning = pending.length + ' orders awaiting posting verification'
   const live = {
     at: now,
-    full: full ? now : prev.full,
+    laborAware: true, full: full ? now : prev.full,
     rows,
     labels: [...labels],
     names,
