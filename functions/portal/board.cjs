@@ -168,7 +168,7 @@ async function serve(db, shop, user, body, res) {
     enabled: !!settings.enabled,
     admin: user.toggle,
     at: live.at || 0,
-    names: live.names || {},
+    roster: live.roster || [], names: live.names || {},
     warning: live.warning || '',
     boards:
       op === 'init' ? (await personal.get()).data()?.boards || [] : undefined,
@@ -202,7 +202,7 @@ async function collect(db, api, orders, settings) {
     batch = db.batch()
   let warning = '',
     names = prev.names || {},
-    namesAt = prev.namesAt || 0
+    roster = prev.roster || [], namesAt = prev.namesAt || 0
   const full = !prev.full || now - prev.full > 600000
   const query =
     'jobs?shop=' +
@@ -212,9 +212,18 @@ async function collect(db, api, orders, settings) {
       : '&updatedDateStart=' +
         encodeURIComponent(new Date(prev.at - 120000).toISOString()))
   const changes = await pages(api, query)
-  if (now - namesAt > 3600000) {
+  if (!prev.roster || now - namesAt > 3600000) {
     try {
-      for (const e of await pages(api, 'employees?shop=' + api.shop))
+
+      const staff=await pages(api,'employees?shop='+api.shop)
+      roster=staff.filter(e=>
+        e.canPerformWork===true &&
+        !e.deletedDate &&
+        e.active!==false &&
+        !e.inactive &&
+        Number(e.id)>0
+      ).map(e=>String(e.id))
+      for(const e of staff)
         names[e.id] = [e.firstName, e.lastName].filter(Boolean).join(' ')
       namesAt = now
     } catch (e) {
@@ -296,7 +305,7 @@ async function collect(db, api, orders, settings) {
       (j) => j.eligible || j.result === 'Oil change',
     )
     if (oil) {
-      row.oil = oil.matches.join(' / ')
+      row.oilJob = oil.id || null; row.oil = oil.matches.join(' / ')
       const saved = (
         await db
           .collection('static_stickers')
@@ -322,7 +331,7 @@ async function collect(db, api, orders, settings) {
     rows,
     labels: [...labels],
     names,
-    namesAt,
+    roster, namesAt,
     missing: pending,
     warning,
   }
