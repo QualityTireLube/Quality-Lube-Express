@@ -97,7 +97,7 @@ window.startTech = function (profile) {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ op, ...values }),
-        signal: AbortSignal.timeout(25000),
+        signal: AbortSignal.timeout(op==='poll'?110000:25000),
       },
     )
     if (res.status === 403) {
@@ -345,7 +345,7 @@ window.startTech = function (profile) {
       rows.length +
       ' ROs</strong>' +
       progress(jobs.filter((x) => x.done).length, jobs.length) +
-      btn('tv', root.classList.contains('tv') ? 'Exit TV' : 'TV mode') +
+      btn('poll','↻ Refresh') + btn('tv', root.classList.contains('tv') ? 'Exit TV' : 'TV mode') +
       (b.sound
         ? btn('sound', audio?.state === 'running' ? 'Sound on' : 'Enable sound')
         : '') +
@@ -789,6 +789,28 @@ window.startTech = function (profile) {
         if (mode !== 'Orders') {
           if (data && mode === 'Tech Board') draw()
           await refresh()
+        }
+
+      } else if(a==='poll'){
+        if(loading)
+          return status('Updating. Try again shortly.')
+        loading=true
+        el.disabled=true
+        status('Checking Tekmetric…')
+        try{
+          const next=await call('poll')
+          if(next.note)return status(next.note)
+          if(!next.at || next.at<=data.at)
+            return status('No newer scan confirmed.')
+          data={...next,boards:data.boards}
+          draw()
+          status('Updated from Tekmetric · '+
+            time(data.at)+' CT · '+data.warning)
+        }catch{
+          status('Refresh failed. Check the connection and try again.')
+        }finally{
+          loading=false
+          el.disabled=false
         }
       } else if (a === 'tv') {
         root.classList.toggle('tv')
