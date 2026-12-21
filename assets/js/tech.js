@@ -107,13 +107,65 @@ window.startTech = function (profile) {
     if (!res.ok) throw Error('Check connection or settings')
     return res.json()
   }
+const phases=['Check-in','Safety','Diagnosis','Estimate','Parts','Repairs','Pickup']
+const icons=['M4 16H2V10L5 5H19L22 10V16H20M8 16H16M2 10H22M5 13H7M17 13H19M4 16V19H8V16M16 16V19H20V16','M16 16L22 22M18 10A8 8 0 1 1 2 10A8 8 0 1 1 18 10M6 10L9 13L14 8','M2 7L12 2L22 7V17L12 22L2 17ZM2 7L12 12L22 7M12 12V22M7 5L17 10','M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12M12 6V12L16 14','M14 3L17 2L14 6L18 10L22 7Q23 16 14 14L6 22L2 18L10 10Q9 5 14 3Z','M15 9A6 6 0 1 1 3 9A6 6 0 1 1 15 9M13 13L22 22M17 17L20 14M20 20L22 18']
+icons.splice(3,1)
+icons.splice(1,0,'M12 2L21 6V11Q21 18 12 22Q3 18 3 11V6ZM8 12L11 15L16 9')
+icons.splice(3,0,'M5 2H15L19 6V22H5ZM9 9H15M9 13H15M9 17H12')
+const lookup={"quick lube":7,"phone/walkin estimate":7,"customer concer":7,"testing concer":2,"extended warranty cal":7,"extended warranty ap":7,"next to work on 10":5,"drop off":0,"bay 1":5,"bay 2":5,"bay 3":5,"bay 4":5,"tires in":4,"tires ordered":4,"customer concern 1":2,"testing concern 2":2,"found concern step 3":3,"concern approval 4":3,"inspection needed 5":1,"performing insp 6":1,"inspection done 7":1,"awaiting insp appr 8":3,"parts ordered 9":4,"ext warranty call":7,"extended warranty app":7,"parts in, waiting cust":4,"needs to be submitted":7,"customer pickup bp":6,"customer pickup q/l":6,"balance due":7,"extended warranty":7,"vendor warranty":7}
+function stagesView(rows){
+ const lanes=phases.concat('Other updates').map(()=>[])
+
+ for(const r of rows){
+  const i=lookup[String(r.label).trim().toLowerCase()]
+  lanes[Number.isInteger(i)?i:7].push(r)
+ }
+
+ const body=$('#tbBody')
+ const left=$('.sgGrid')?.scrollLeft||0
+
+ status((data.enabled?'Last scan · '+time(data.at)+' CT':'Tracking paused')+' '+(data.warning||''))
+
+ function ticket(r){
+  return '<div class="sgCard"><div class="sgArt">RO #'+
+   esc(r.ro)+
+   '<img alt="" src="/assets/stage-car.svg"></div>'+
+   '<div class="sgText"><strong>'+
+   esc(r.vehicle||'Vehicle pending')+
+   '</strong><div>'+esc(r.label||'Unlabeled')+
+   '</div></div></div>'
+ }
+
+ function lane(i){
+  const icon=icons[i]?
+   '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="'+icons[i]+'"/></svg>':''
+
+  return '<div class="sgLane"><div class="sgTitle">'+
+   icon+(phases[i]||'Other updates')+
+   ' <b>'+lanes[i].length+'</b></div>'+
+   lanes[i].map(ticket).join('')+'</div>'
+ }
+
+ body.innerHTML='<div class="sgBar"><strong>'+
+  esc(shopWide?'Entire shop':b.name)+' · '+
+  rows.length+' ROs</strong>'+
+  btn('scope',shopWide?'Use current board':'Show entire shop')+
+  btn('poll','↻ Refresh')+
+  btn('tv',root.classList.contains('tv')?'Exit TV':'TV mode')+
+  '</div><div class="sgGrid">'+
+  phases.map((_,i)=>lane(i)).join('')+
+  '</div>'+
+  (lanes[7].length?'<div class="sgOther">'+lane(7)+'</div>':'')
+
+ $('.sgGrid').scrollLeft=left
+}
   function shell() {
     orders.hidden = mode !== 'Orders'
     root.innerHTML =
       '<div class="tbNav">' +
       [
         'Orders',
-        'Tech Board',
+        'Tech Board', 'Stage Board',
         'My Boards',
         ...((data ? data.admin : profile.role === 'admin')
           ? ['Daily Reports', 'Workflow Settings']
@@ -266,6 +318,7 @@ window.startTech = function (profile) {
       ...list,...assigned,...team()
     ].filter(x=>Number(x)>0).map(String))]
   }
+  let shopWide=false
   function draw(){
     const ids=team()
     const valid=x=>ids.includes(String(x))
@@ -289,6 +342,7 @@ window.startTech = function (profile) {
       Object.defineProperty(item,'source',{value:r})
       rows.push(item)
     }
+    if(mode==='Stage Board')return stagesView(shopWide?data.rows:rows)
     const now = Date.now(),
       snap = new Map(
         rows.map((r) => [
@@ -783,7 +837,7 @@ window.startTech = function (profile) {
           started = true
         }
       } else data = { ...next, boards: data.boards }
-      if (mode === 'Tech Board') draw()
+      if (['Tech Board','Stage Board'].includes(mode)) draw()
       if (mode === 'My Boards') edit()
       if (
         !data.admin &&
@@ -817,7 +871,7 @@ window.startTech = function (profile) {
           await refresh()
         }
 
-      } else if(a==='poll'){
+      } else if(a==='scope'){shopWide=!shopWide;draw()} else if(a==='poll'){
         if(loading)
           return status('Updating. Try again shortly.')
         loading=true
@@ -957,7 +1011,7 @@ window.startTech = function (profile) {
     refresh()
   }
   setInterval(() => {
-    if (mode === 'Tech Board' && root.offsetWidth) refresh()
+    if (['Tech Board','Stage Board'].includes(mode) && root.offsetWidth) refresh()
   }, 30000)
   setInterval(() => {
     if (
