@@ -255,10 +255,20 @@ window.startTech = function (profile) {
   }
 
   const team=()=>b.techs || (b.tech?[String(b.tech)]:[])
+
+  function choices(){
+    const assigned=data.rows.flatMap(r=>[
+      r.tech,...r.jobs.map(j=>j.tech)
+    ])
+    const list=data.roster?.length
+      ?data.roster:Object.keys(data.names||{})
+    return [...new Set([
+      ...list,...assigned,...team()
+    ].filter(x=>Number(x)>0).map(String))]
+  }
   function draw(){
     const ids=team()
-    const valid=x=>ids.includes(String(x))&&
-      data.roster?.includes(String(x))
+    const valid=x=>ids.includes(String(x))
     const rows=[]
     for(const r of data.rows){
       if(b.id&&!b.groups.includes(rule(r).group))continue
@@ -474,13 +484,15 @@ window.startTech = function (profile) {
       '"></p></div><h5>Technicians</h5>'+
       btn('everyone','Select all technicians')+
       btn('any','All ROs including unassigned')+
-      '<div id="team">'+(data.roster||[])
+      '<div id="team">'+choices()
       .slice().sort((a,b)=>name(a).localeCompare(name(b)))
       .map(x=>check(x,team().includes(x),
         name(x)+' #'+x)).join('')+'</div>'+
       (data.roster?.length?
         'No checks shows all ROs.':
-        'Waiting for Tekmetric technician list.')+
+        choices().length?
+'Using employee directory and assigned IDs. Select only your technicians.':
+'No employee or assignment data. Refresh Tech Board and reopen My Boards.')+
       '<h5>Visible columns</h5>Scroll speed (pixels/sec) <select data-k="speed">'+options(["12","18","24","32","40"],String(b.speed||24))+'</select>' +
       [...new Set([...b.groups, ...groups()])]
         .filter((g) => groups().includes(g))
@@ -855,11 +867,11 @@ window.startTech = function (profile) {
         if (a === 'delete' && !confirm('Delete this personal board?')) return
 
         if(a==='save'&&team().length&&
-          data.roster?.length&&!$('#team input:checked')&&
+          choices().length&&!$('#team input:checked')&&
           !confirm('Remove technician filtering and show all ROs?'))
           return
         const item = {
-          techs:data.roster?.length?
+          techs:choices().length?
             all('#team input:checked').map(x=>x.dataset.k):
             team(),
           ...read($('#tbEdit')),
