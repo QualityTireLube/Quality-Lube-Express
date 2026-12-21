@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 260" aria-hidden="true">
+<defs>
+<linearGradient id="silver" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".31" stop-color="#d1e1f3"/><stop offset=".47" stop-color="#fff"/><stop offset=".56" stop-color="#b0c6e1"/><stop offset=".76" stop-color="#eef6ff"/><stop offset=".94" stop-color="#7d94b0"/><stop offset="1" stop-color="#435471"/></linearGradient>
+<linearGradient id="glass" x2=".3" y2="1"><stop stop-color="#6684a6"/><stop offset=".48" stop-color="#203952"/><stop offset="1" stop-color="#0b1931"/></linearGradient>
+<linearGradient id="nose" x2=".9" y2=".4"><stop stop-color="#95aaca"/><stop offset=".5" stop-color="#f0f6fe"/><stop offset="1" stop-color="#8fa5bf"/></linearGradient>
+<radialGradient id="tyre"><stop offset=".68" stop-color="#101a28"/><stop offset=".75" stop-color="#020a18"/><stop offset=".94" stop-color="#1d293c"/><stop offset="1" stop-color="#03091a"/></radialGradient>
+<g id="spoke"><path fill="#e1eaf6" d="M-3 0L-7 -21L-3 -22L1 -9L6 -21L8 -20L3 0Z"/><path fill="#637993" d="M-2 -3L-5 -20L1 -6Z"/></g>
+<g id="wheel"><circle r="33" fill="url(#tyre)"/><circle r="23" fill="#142338" stroke="#bbcde2" stroke-width="2"/><circle r="17" fill="#4e5d70"/><path d="M-18 -9L-13 -7V7L-18 9Z" fill="#f59b18"/>
+<use href="#spoke"/><use href="#spoke" transform="rotate(60)"/><use href="#spoke" transform="rotate(120)"/><use href="#spoke" transform="rotate(180)"/><use href="#spoke" transform="rotate(240)"/><use href="#spoke" transform="rotate(300)"/><circle r="6" fill="#24354d" stroke="#b1c3d7" stroke-width="2"/></g>
+<pattern id="grille" width="6" height="5" patternUnits="userSpaceOnUse"><path d="M0 0L3 3L6 0" stroke="#44546d" fill="none"/></pattern>
+</defs>
+<path d="M62 201V55L328 4L480 38V201Z" fill="#fff" opacity=".08"/>
+<path d="M80 201V67L333 26L480 53V203Z" fill="#071738" opacity=".32"/>
+<path d="M102 198V80L317 53V198M355 198V53L485 74" stroke="#feca48" stroke-width="6" fill="none"/>
+<path d="M116 94L303 72M116 107L303 86M116 120L303 100M368 72L480 89M368 86L480 102M368 100L480 116" stroke="#fff" opacity=".16" stroke-width="6"/>
+<path d="M0 208H480M60 255L149 208M375 208L470 254" stroke="#fff" opacity=".28" stroke-width="2"/>
+<ellipse cx="247" cy="212" rx="226" ry="15" fill="#071b40" opacity=".48"/>
+<path d="M42 173H441V199L383 209L71 199Z" fill="#06142b"/>
+<use href="#wheel" transform="translate(395 186) scale(.78 .94)"/>
+<path fill="url(#silver)" d="M19 175L24 137L29 129L75 122L140 87Q157 77 196 77L249 79Q276 79 340 128L409 140Q447 147 455 166L458 192L444 201L365 210L342 206Q344 161 313 158Q279 156 278 204L126 196Q125 151 94 150Q61 148 61 191L27 184Z"/>
+<path d="M82 126L145 91Q161 82 189 82L246 84Q274 85 333 129L260 133Z" fill="#0c1829"/>
+<path d="M99 123L148 94Q156 89 175 87L166 125ZM186 87Q208 87 247 129L179 126Z" fill="url(#glass)"/>
+<path d="M208 87L249 88Q267 89 325 127L264 130Z" fill="url(#glass)"/>
+<path fill="#a8d3f5" opacity=".25" d="M213 89L234 90L286 129L265 129ZM110 122L152 95L127 123Z"/>
+<path d="M23 137L270 143L376 154L439 151" fill="none" stroke="#fff" stroke-width="3"/>
+<path d="M105 128L111 147L133 188L262 194L268 149L255 133M173 130L170 149L172 190" fill="none" stroke="#728aa6"/>
+<path fill="#42536b" d="M128 190L273 192L270 201L130 195Z"/>
+<path fill="#6d829c" d="M120 143h18v4h-18zM187 146h19v4h-19z"/>
+<path fill="#102038" d="M252 137L233 136L226 130L255 125L263 137Z"/><path fill="url(#silver)" d="M224 130Q220 117 242 121Q250 122 253 129Z"/>
+<path d="M24 139L65 141L52 151L25 149Z" fill="#ac162c"/><path stroke="#ff6655" stroke-width="4" d="M25 141L58 143L50 147"/>
+<path d="M337 130L413 143Q447 150 455 166L458 192L443 200L365 208L344 204L349 176L331 151L295 139Z" fill="url(#nose)"/>
+<path fill="#102137" d="M319 149L382 158L436 155L450 151L446 162L395 171L345 164ZM353 199L364 173L437 167L446 193L431 199Z"/>
+<path d="M357 196L367 175L435 169L441 191L426 197Z" fill="url(#grille)"/>
+<path d="M328 152L348 161L377 163M437 159L448 155" stroke="#e8ffff" stroke-width="4" fill="none"/>
+<path d="M345 202L366 205L454 196" fill="none" stroke="#15243a" stroke-width="5"/>
+<path d="M351 174L358 175L350 191ZM448 169L454 182L450 187Z" fill="#233750"/>
+<use href="#wheel" transform="translate(94 183) scale(.87 .91)"/><use href="#wheel" transform="translate(311 193) scale(.95 1.04)"/>
+</svg>
