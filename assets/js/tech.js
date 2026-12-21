@@ -288,17 +288,29 @@ window.startTech = function (profile) {
     }
     previous = snap
     const jobs = rows.flatMap((x) => x.jobs).filter((j) => j.ok)
-    const cols = (b.id ? b.groups : groups()).map((g) => ({
+    const sections = (b.id ? b.groups : groups()).map((g) => ({
       g,
       items: rows
         .filter((r) => rule(r).group === g)
         .sort((a, b) => a.events.at(-1).at - b.events.at(-1).at),
     }))
+
+    const cols=[]
+    for(const part of sections){
+      if(!cols.length || !b.stacked?.includes(part.g))
+        cols.push([])
+      cols.at(-1).push(part)
+    }
     const count = Math.max(
       1,
       Math.floor((root.clientWidth || 1000) / (Number(b.size) * 16)),
     )
     const pages = Math.max(1, Math.ceil(cols.length / count))
+
+    if(b.holdPage){
+      const saved=Number(localStorage.getItem(key+':page:'+b.id))
+      page=Number.isInteger(saved)&&saved>=0?saved%pages:0
+    }
     const chosen = cols.slice(
       (page % pages) * count,
       ((page % pages) + 1) * count,
@@ -341,8 +353,7 @@ window.startTech = function (profile) {
         ? btn('advance', (page % pages) + 1 + ' / ' + pages + ' ›')
         : '') +
       '</div><div class="tbGrid">' +
-      chosen
-        .map(
+      chosen.map(col=>'<div class=tbStack><div class=tbTrack>'+col.map(
           (c) =>
             '<section><h3>' +
             esc(c.g) +
@@ -350,12 +361,41 @@ window.startTech = function (profile) {
             c.items.length +
             '</h3>' +
             c.items.map((r) => card(r, rule(r))).join('') +
-            '</section>',
-        )
+            '</section>').join('')+'</div></div>')
         .join('') +
       '</div></div>'
     if (root.classList.contains('tv')) {
       const grid = $('.tbGrid')
+
+      grid.style.height=Math.max(160,
+        root.getBoundingClientRect().bottom-
+        grid.getBoundingClientRect().top-32)+'px'
+      grid.style.gridTemplateRows='minmax(0,1fr)'
+
+      all('.tbStack').forEach((box,i)=>{
+        const track=box.firstChild
+        track.style.display='flow-root'
+        if(!b.stacked?.length)return
+
+        box.style.cssText='min-height:0;overflow:hidden'
+        const h=track.offsetHeight
+        if(h<=box.clientHeight)return
+
+        const copy=track.cloneNode(true)
+        copy.setAttribute('aria-hidden','true')
+        box.append(copy)
+
+        const duration=h*1000/(Number(b.speed)||24)
+        const pos=(performance.now()-scrollStart)%duration
+
+        for(const part of [track,copy]){
+          const anim=part.animate([
+            {transform:'translateY(0)'},
+            {transform:'translateY(-'+h+'px)'}
+          ],{duration,iterations:Infinity})
+          anim.currentTime=pos
+        }
+      })
       grid.scrollTop = offset
       if (offset >= grid.scrollHeight) grid.scrollTop = offset = 0
     }
@@ -364,6 +404,12 @@ window.startTech = function (profile) {
     for (const el of all('article.changed'))
       if (Number(el.dataset.until) < Date.now()) el.classList.remove('changed')
   }, 1000)
+
+  const scrollStart=performance.now()
+  window.addEventListener('resize',()=>{
+    if(mode==='Tech Board' && b && root.offsetWidth)
+      draw()
+  })
   let offset = 0,
     lastTurn = Date.now()
   function advance() {
@@ -372,6 +418,8 @@ window.startTech = function (profile) {
       offset += Math.max(80, grid.clientHeight - 64)
     else {
       page++
+      if(b.holdPage)
+        localStorage.setItem(key+':page:'+b.id,String(page))
       offset = 0
     }
     lastTurn = Date.now()
@@ -387,7 +435,7 @@ window.startTech = function (profile) {
       progress: 'Job progress',
       oil: 'Oil and sticker',
       next: 'Next step',
-      light: 'Light theme',
+      holdPage: 'Turn off Page seconds (stay on current page)', light: 'Light theme',
       sound: 'Update chime',
     }
     $('#tbBody').innerHTML =
@@ -395,7 +443,7 @@ window.startTech = function (profile) {
       data.boards.map((v, i) => btn('open' + i, v.name)).join('') +
       btn('new', 'New board') +
       '<div id="tbEdit"><p>Board name ' +
-      input('name', b.name) +
+      input('name', b.name) + btn('save','Save my board') +
       '</p>' +
       Object.entries(fields)
         .map(([k, t]) => check(k, b[k], t))
@@ -419,7 +467,7 @@ window.startTech = function (profile) {
             '</option>',
         )
         .join('') +
-      '</select></p></div><h5>Visible columns</h5>' +
+      '</select></p></div><h5>Visible columns</h5>Scroll speed (pixels/sec) <select data-k="speed">'+options(["12","18","24","32","40"],String(b.speed||24))+'</select>' +
       [...new Set([...b.groups, ...groups()])]
         .filter((g) => groups().includes(g))
         .map(
@@ -427,7 +475,7 @@ window.startTech = function (profile) {
             '<div class="tbGroup">' +
             btn('up', '↑') +
             btn('down', '↓') +
-            check('group', b.groups.includes(g), g) +
+            check('group', b.groups.includes(g), g) + check('stack',!!b.stacked?.includes(g),'Stack under previous') +
             '</div>',
         )
         .join('') +
@@ -767,10 +815,17 @@ window.startTech = function (profile) {
         const item = {
           ...read($('#tbEdit')),
           id: b.id || crypto.randomUUID(),
-          groups: all('.tbGroup input:checked').map((x) =>
+          groups: all('.tbGroup [data-k=group]:checked').map((x) =>
             x.parentElement.textContent.trim(),
           ),
         }
+
+        item.stacked=all('.tbGroup')
+          .filter(row=>
+            row.querySelector('[data-k=stack]').checked &&
+            row.querySelector('[data-k=group]').checked)
+          .map(row=>row.querySelector('label').textContent.trim())
+          .filter(g=>g!==item.groups[0])
         const boards = data.boards.filter((x) => x.id !== b.id)
         if (a === 'save') {
           if (!item.name.trim() || !item.groups.length)
@@ -848,7 +903,7 @@ window.startTech = function (profile) {
       mode === 'Tech Board' &&
       root.classList.contains('tv') &&
       b &&
-      Date.now() - lastTurn > Math.max(5, Number(b.rotate) || 15) * 1000
+      !b.holdPage && Date.now() - lastTurn > Math.max(5, Number(b.rotate) || 15) * 1000
     )
       advance()
   }, 1000)
