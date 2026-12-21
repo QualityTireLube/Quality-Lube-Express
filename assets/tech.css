@@ -202,3 +202,10 @@
 .sgText div{font-size:14px;color:#536683;margin-top:5px}
 .sgOther .sgLane{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
 .sgOther .sgTitle{grid-column:1/-1}
+
+.sgCard{margin-bottom:6px;border-radius:9px}
+.sgArt{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;line-height:1.2;white-space:nowrap;font-size:16px}
+.sgArt img{width:30%;height:28px}
+.sgText{padding:5px 8px;line-height:1.18}
+.sgText div{margin-top:2px}
+.sgText .sgWriter{color:#1647a0;font-weight:650}

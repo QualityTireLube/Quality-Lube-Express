@@ -132,7 +132,7 @@ function stagesView(rows){
    '<img alt="" src="/assets/stage-car.svg"></div>'+
    '<div class="sgText"><strong>'+
    esc(r.vehicle||'Vehicle pending')+
-   '</strong><div>'+esc(r.label||'Unlabeled')+
+   '</strong><div>'+esc(r.label||'Unlabeled')+'</div><div class="sgWriter">Writer · '+esc(name(r.advisor))+
    '</div></div></div>'
  }
 
