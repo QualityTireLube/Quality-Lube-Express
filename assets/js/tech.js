@@ -272,7 +272,7 @@ window.startTech = function (profile) {
     const rows=[]
     for(const r of data.rows){
       if(b.id&&!b.groups.includes(rule(r).group))continue
-      if(!ids.length){
+      if(!ids.length || !/^bay\s*[1-4]$/i.test(String(r.label).trim())){
         rows.push(r)
         continue
       }
@@ -481,7 +481,7 @@ window.startTech = function (profile) {
       Number(b.volume) +
       '"> Page seconds <input type="number" min="5" max="120" data-k="rotate" value="' +
       Number(b.rotate) +
-      '"></p></div><h5>Technicians</h5>'+
+      '"></p></div><h5>Technicians for Bays 1–4</h5><p>Other visible columns show all ROs.</p>'+
       btn('everyone','Select all technicians')+
       btn('any','All ROs including unassigned')+
       '<div id="team">'+choices()
