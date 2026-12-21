@@ -50,6 +50,15 @@ exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN
   if(!action)return res.sendStatus(404)
   const rights=await staff(req)
   if(!rights?.[action])return res.sendStatus(403)
+
+  if(action==='board'&&req.body.op==='poll'){
+   const settings=(await board.root(db,api.shop)
+    .collection('settings').doc('workflow').get()).data()
+   if(!settings?.enabled)
+    return res.json({note:'Tracking paused in Workflow Settings'})
+   const note=await pollBoard(api,settings)
+   if(note)return res.json({note})
+  }
   if(action==='board')return await board.serve(db,api.shop,rights,req.body,res)
   if(req.path==='/staff/orders')return res.json({rows:await orders(api,false)})
   const ref=config(api.shop)
@@ -82,6 +91,43 @@ exports.roPortal=onRequest({...options,secrets:[...options.secrets,'PORTAL_ADMIN
  }catch{if(!res.headersSent)res.status(503).json({error:'Service temporarily unavailable'})}
 })
 const {runMinute,pending,claim}=require('./schedule.cjs')
+
+async function pollBoard(api,settings,rows){
+ const lock=board.root(db,api.shop)
+  .collection('settings').doc('scan')
+ const note=await db.runTransaction(async tx=>{
+  const s=(await tx.get(lock)).data()||{}
+  const now=Date.now()
+  if(s.retry>now)
+   return 'Tekmetric rate limit. Try later.'
+  if(s.busy>now||rows&&s.last>rows.started)
+   return 'Board scan in progress. Try again shortly.'
+  if(!rows&&s.next>now)
+   return 'Please wait 15 seconds between manual scans.'
+  tx.set(lock,{
+   busy:now+310000,
+   next:rows?s.next||0:now+15000
+  })
+  return ''
+ })
+ if(note)return note
+ let retry=0
+ try{
+  if(!rows){
+   rows=[]
+   await orders(api,true,rows)
+  }
+  await board.collect(db,api,rows,settings)
+ }catch(e){
+  if(e.message==='Provider HTTP 429')
+   retry=Date.now()+120000
+  throw e
+ }finally{
+  await lock.update({
+   busy:0,retry,last:Date.now()
+  })
+ }
+}
 async function scan(slot){
  const api=await import('./tracker.mjs')
  const ref=config(api.shop)
@@ -94,11 +140,11 @@ async function scan(slot){
  try{
   const {submit}=await import('./submit.mjs')
   const counts={}
-  const captured=[]
+  const captured=[];captured.started=Date.now()
   const jobs=await orders(api,!!initial.enabled,captured)
   async function syncBoard(){
    if(!settings?.enabled)return
-   try{await board.collect(db,api,captured,settings)}
+   try{await pollBoard(api,settings,captured)}
    catch(e){
     if(e.message==='Provider HTTP 429')throw e
     console.warn('Board collection incomplete',e.name)
