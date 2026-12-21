@@ -156,7 +156,7 @@ window.startTech = function (profile) {
       approved = r.jobs.filter((j) => j.ok),
       done = approved.filter((j) => j.done),
       bay = conf.type === 'Bay'
-    const m = measure(r),
+    const m = measure(r.source||r),
       late = conf.warn > 0 && Date.now() - e.at >= conf.warn * 60000
     const ready = approved.length && approved.length === done.length
     const line = (x) => (x ? '<div>' + esc(x) + '</div>' : '')
@@ -243,7 +243,7 @@ window.startTech = function (profile) {
         ? '<footer>' +
           esc(
             ready
-              ? '✓ Approved work complete'
+              ? (r.source?'✓ Board work complete':'✓ Approved work complete')
               : conf.next
                 ? 'Next · ' + conf.next
                 : '',
@@ -253,15 +253,32 @@ window.startTech = function (profile) {
       '</article>'
     )
   }
-  function draw() {
-    const rows = data.rows.filter(
-      (r) =>
-        (!b.id || b.groups.includes(rule(r).group)) &&
-        (!b.tech ||
-          [r.tech, ...r.jobs.map((j) => j.tech)].some(
-            (t) => String(t) === b.tech,
-          )),
-    )
+
+  const team=()=>b.techs || (b.tech?[String(b.tech)]:[])
+  function draw(){
+    const ids=team()
+    const valid=x=>ids.includes(String(x))&&
+      data.roster?.includes(String(x))
+    const rows=[]
+    for(const r of data.rows){
+      if(b.id&&!b.groups.includes(rule(r).group))continue
+      if(!ids.length){
+        rows.push(r)
+        continue
+      }
+      const jobs=r.jobs.filter(j=>valid(j.tech||r.tech))
+      if(!jobs.length&&(r.jobs.length||!valid(r.tech)))
+        continue
+      const ownOil=jobs.some(j=>j.id&&j.id===r.oilJob)
+      const item={
+        ...r,jobs,
+        tech:jobs[0]?.tech||r.tech,
+        oil:ownOil?r.oil:'',
+        print:ownOil?r.print:''
+      }
+      Object.defineProperty(item,'source',{value:r})
+      rows.push(item)
+    }
     const now = Date.now(),
       snap = new Map(
         rows.map((r) => [
@@ -454,20 +471,17 @@ window.startTech = function (profile) {
       Number(b.volume) +
       '"> Page seconds <input type="number" min="5" max="120" data-k="rotate" value="' +
       Number(b.rotate) +
-      '"> Technician <select data-k="tech"><option value="">All</option>' +
-      Object.keys(data.names)
-        .map(
-          (t) =>
-            '<option value="' +
-            esc(t) +
-            '" ' +
-            (b.tech === t ? 'selected' : '') +
-            '>' +
-            esc(name(t)) +
-            '</option>',
-        )
-        .join('') +
-      '</select></p></div><h5>Visible columns</h5>Scroll speed (pixels/sec) <select data-k="speed">'+options(["12","18","24","32","40"],String(b.speed||24))+'</select>' +
+      '"></p></div><h5>Technicians</h5>'+
+      btn('everyone','Select all technicians')+
+      btn('any','All ROs including unassigned')+
+      '<div id="team">'+(data.roster||[])
+      .slice().sort((a,b)=>name(a).localeCompare(name(b)))
+      .map(x=>check(x,team().includes(x),
+        name(x)+' #'+x)).join('')+'</div>'+
+      (data.roster?.length?
+        'No checks shows all ROs.':
+        'Waiting for Tekmetric technician list.')+
+      '<h5>Visible columns</h5>Scroll speed (pixels/sec) <select data-k="speed">'+options(["12","18","24","32","40"],String(b.speed||24))+'</select>' +
       [...new Set([...b.groups, ...groups()])]
         .filter((g) => groups().includes(g))
         .map(
@@ -829,12 +843,25 @@ window.startTech = function (profile) {
           n = a === 'up' ? node.previousElementSibling : node.nextElementSibling
         if (n?.classList.contains('tbGroup'))
           a === 'up' ? n.before(node) : n.after(node)
+
+      } else if(a==='everyone'||a==='any'){
+        all('#team input').forEach(
+          x=>x.checked=a==='everyone'
+        )
       } else if (a === 'new' || a.startsWith('open')) {
         b = a === 'new' ? defaults() : data.boards[Number(a.slice(4))]
         edit()
       } else if (a === 'save' || a === 'delete') {
         if (a === 'delete' && !confirm('Delete this personal board?')) return
+
+        if(a==='save'&&team().length&&
+          data.roster?.length&&!$('#team input:checked')&&
+          !confirm('Remove technician filtering and show all ROs?'))
+          return
         const item = {
+          techs:data.roster?.length?
+            all('#team input:checked').map(x=>x.dataset.k):
+            team(),
           ...read($('#tbEdit')),
           id: b.id || crypto.randomUUID(),
           groups: all('.tbGroup [data-k=group]:checked').map((x) =>
